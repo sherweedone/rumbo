@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { STAGES } from '@rumbo/db'
+import { STAGES } from '@rumbo/db/shared'
 import { makeLead } from '../test-utils'
 import { Kanban, columnIdFor } from './Kanban'
 

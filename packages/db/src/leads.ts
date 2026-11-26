@@ -1,5 +1,5 @@
 import type { Db } from './db'
-import type { Stage } from './index'
+import type { Stage } from './shared'
 
 export type LeadMode = 'remoto' | 'hibrido' | 'presencial'
 

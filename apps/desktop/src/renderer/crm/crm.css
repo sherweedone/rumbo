@@ -54,3 +54,5 @@
 .tl-note .tl-text { background: var(--surface-2); padding: 8px 10px; border-radius: 8px; }
 .tl-time { font-size: 12px; color: var(--text-dim); }
 .note-form { display: grid; gap: 8px; }
+
+.table-wrap { overflow-x: auto; border-radius: var(--radius); }

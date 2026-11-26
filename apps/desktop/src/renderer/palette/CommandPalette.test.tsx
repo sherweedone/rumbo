@@ -52,4 +52,25 @@ describe('CommandPalette', () => {
     open()
     await waitFor(() => expect(screen.queryByRole('dialog', { name: /paleta/i })).not.toBeInTheDocument())
   })
+
+  it('typing "cabi" shows Cabify first and hides unrelated results', async () => {
+    installRumbo([
+      makeLead({ id: 1, company: 'Cabify', title: 'Frontend' }),
+      makeLead({ id: 2, company: 'Globant', title: 'Tech Lead' })
+    ])
+    render(<App />)
+    open()
+    await userEvent.type(await screen.findByPlaceholderText(/escribe un comando/i), 'cabi')
+    const options = await screen.findAllByRole('option')
+    expect(options).toHaveLength(1)
+    expect(options[0]).toHaveTextContent('Cabify')
+  })
+
+  it('matching ignores accents and case', async () => {
+    installRumbo([makeLead({ id: 3, company: 'Éxito Móvil', title: 'Dev' })])
+    render(<App />)
+    open()
+    await userEvent.type(await screen.findByPlaceholderText(/escribe un comando/i), 'exito')
+    expect((await screen.findAllByRole('option'))[0]).toHaveTextContent('Éxito Móvil')
+  })
 })

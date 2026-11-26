@@ -1,4 +1,4 @@
-import { STAGES, type Stage } from '@rumbo/db'
+import { STAGES, type Stage } from '@rumbo/db/shared'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './crm.css'
 import { Kanban } from './Kanban'

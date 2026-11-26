@@ -1,4 +1,4 @@
-import type { Lead } from '@rumbo/db'
+import type { Lead } from '@rumbo/db/shared'
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import { StageBadge } from './StageBadge'
 
@@ -48,6 +48,7 @@ export function LeadTable({ leads, onOpen }: Props) {
   }
 
   return (
+    <div className="table-wrap">
     <table className="lead-table">
       <thead>
         <tr>
@@ -82,5 +83,6 @@ export function LeadTable({ leads, onOpen }: Props) {
         ))}
       </tbody>
     </table>
+    </div>
   )
 }

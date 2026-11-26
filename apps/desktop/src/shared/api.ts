@@ -1,4 +1,4 @@
-import type { BaseCv, FactInput, Filters, Lead, LeadEvent, Metrics, NewLead, Stage } from '@rumbo/db'
+import type { BaseCv, FactInput, Filters, Lead, LeadEvent, Metrics, NewLead, Stage } from '@rumbo/db/shared'
 
 export const CHANNELS = {
   leadsList: 'leads:list',

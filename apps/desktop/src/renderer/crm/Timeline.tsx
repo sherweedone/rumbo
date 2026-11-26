@@ -1,4 +1,4 @@
-import type { LeadEvent } from '@rumbo/db'
+import type { LeadEvent } from '@rumbo/db/shared'
 
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })

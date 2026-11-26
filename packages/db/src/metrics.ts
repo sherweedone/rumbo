@@ -1,5 +1,5 @@
 import type { Db } from './db'
-import { STAGES, type Stage } from './index'
+import { STAGES, type Stage } from './shared'
 
 export type Metrics = {
   total: number

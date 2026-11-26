@@ -1,4 +1,4 @@
-import { STAGES, type Lead, type LeadEvent, type Stage } from '@rumbo/db'
+import { STAGES, type Lead, type LeadEvent, type Stage } from '@rumbo/db/shared'
 import { useEffect, useState, type FormEvent } from 'react'
 import { StageBadge } from './StageBadge'
 import { Timeline } from './Timeline'

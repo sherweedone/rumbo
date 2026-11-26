@@ -1,4 +1,4 @@
-import type { NewLead } from '@rumbo/db'
+import type { NewLead } from '@rumbo/db/shared'
 import { useEffect, useState, type FormEvent } from 'react'
 
 type Props = { onSave: (input: NewLead) => Promise<unknown>; onClose: () => void }

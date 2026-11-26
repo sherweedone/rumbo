@@ -18,5 +18,9 @@
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared": "./src/shared.ts"
   }
 }

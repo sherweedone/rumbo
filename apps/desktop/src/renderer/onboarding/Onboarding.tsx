@@ -1,4 +1,4 @@
-import type { Filters, LeadMode } from '@rumbo/db'
+import type { Filters, LeadMode } from '@rumbo/db/shared'
 import { useEffect, useState } from 'react'
 import { CvPage } from '../cv/CvPage'
 import './onboarding.css'

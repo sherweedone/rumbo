@@ -1,4 +1,4 @@
-import type { Lead, NewLead, Stage } from '@rumbo/db'
+import type { Lead, NewLead, Stage } from '@rumbo/db/shared'
 import { useCallback, useEffect, useState } from 'react'
 
 export type UseLeads = {

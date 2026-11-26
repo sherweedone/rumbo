@@ -1,4 +1,4 @@
-import type { Stage } from '@rumbo/db'
+import type { Stage } from '@rumbo/db/shared'
 
 const TONE: Record<Stage, string> = {
   Descubierta: 'neutral',

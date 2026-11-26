@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import type { Lead, LeadEvent, Metrics, Stage } from '@rumbo/db'
+import type { Lead, LeadEvent, Metrics, Stage } from '@rumbo/db/shared'
 import type { RumboApi } from '../shared/api'
 
 export function makeLead(over: Partial<Lead> = {}): Lead {

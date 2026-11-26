@@ -1,4 +1,4 @@
-import type { Lead } from '@rumbo/db'
+import type { Lead } from '@rumbo/db/shared'
 import { SECTIONS, type SectionId } from '../routes'
 
 export type Command = { id: string; label: string; hint?: string; keywords: string[]; run: () => void }

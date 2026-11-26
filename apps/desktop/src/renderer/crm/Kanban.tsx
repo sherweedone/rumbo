@@ -1,4 +1,4 @@
-import { STAGES, type Lead, type Stage } from '@rumbo/db'
+import { STAGES, type Lead, type Stage } from '@rumbo/db/shared'
 import { useState, type DragEvent, type KeyboardEvent } from 'react'
 
 export const columnIdFor = (stage: Stage) => `col-${stage}`
