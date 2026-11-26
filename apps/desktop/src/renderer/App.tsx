@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CrmPage, type CrmIntent } from './crm/CrmPage'
 import { CvPage } from './cv/CvPage'
+import { Onboarding } from './onboarding/Onboarding'
 import { CommandPalette } from './palette/CommandPalette'
 import { buildCommands } from './palette/commands'
 import { Placeholder } from './Placeholder'
@@ -12,6 +13,18 @@ export function App() {
   const [active, setActive] = useState<SectionId>('inicio')
   const { theme, toggle } = useTheme()
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [onboarded, setOnboarded] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    Promise.resolve()
+      .then(() => window.rumbo.settings.isOnboarded())
+      .then((done) => alive && setOnboarded(done))
+      .catch(() => alive && setOnboarded(true))
+    return () => {
+      alive = false
+    }
+  }, [])
   const [intent, setIntent] = useState<CrmIntent | null>(null)
 
   const goCrm = useCallback((i: CrmIntent) => {
@@ -50,6 +63,7 @@ export function App() {
       <main className="content">
         {active === 'crm' ? <CrmPage intent={intent} onIntentHandled={clearIntent} /> : active === 'cvs' ? <CvPage /> : <Placeholder title={section.label} phase={section.phase} />}
       </main>
+      {onboarded === false && <Onboarding onDone={() => setOnboarded(true)} />}
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} onOpenLead={openLead} />
     </div>
   )

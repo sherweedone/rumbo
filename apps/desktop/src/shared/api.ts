@@ -1,4 +1,4 @@
-import type { BaseCv, FactInput, Lead, LeadEvent, Metrics, NewLead, Stage } from '@rumbo/db'
+import type { BaseCv, FactInput, Filters, Lead, LeadEvent, Metrics, NewLead, Stage } from '@rumbo/db'
 
 export const CHANNELS = {
   leadsList: 'leads:list',
@@ -10,7 +10,11 @@ export const CHANNELS = {
   cvPick: 'cv:pick',
   cvImportPath: 'cv:importPath',
   cvGet: 'cv:get',
-  cvSave: 'cv:save'
+  cvSave: 'cv:save',
+  settingsGetFilters: 'settings:getFilters',
+  settingsSaveFilters: 'settings:saveFilters',
+  settingsIsOnboarded: 'settings:isOnboarded',
+  settingsCompleteOnboarding: 'settings:completeOnboarding'
 } as const
 
 export type ImportResult =
@@ -33,6 +37,12 @@ export type RumboApi = {
     importFile: (file: File) => Promise<ImportResult>
     get: () => Promise<BaseCv | undefined>
     save: (text: string, facts: FactInput[]) => Promise<{ id: number }>
+  }
+  settings: {
+    getFilters: () => Promise<Filters>
+    saveFilters: (f: Filters) => Promise<Filters>
+    isOnboarded: () => Promise<boolean>
+    completeOnboarding: () => Promise<void>
   }
 }
 

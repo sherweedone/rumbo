@@ -17,6 +17,12 @@ const api: RumboApi = {
     importFile: (file) => call(CHANNELS.cvImportPath, webUtils.getPathForFile(file)),
     get: () => call(CHANNELS.cvGet),
     save: (text, facts) => call(CHANNELS.cvSave, text, facts)
+  },
+  settings: {
+    getFilters: () => call(CHANNELS.settingsGetFilters),
+    saveFilters: (f) => call(CHANNELS.settingsSaveFilters, f),
+    isOnboarded: () => call(CHANNELS.settingsIsOnboarded),
+    completeOnboarding: () => call(CHANNELS.settingsCompleteOnboarding)
   }
 }
 

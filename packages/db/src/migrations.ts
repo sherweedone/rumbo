@@ -36,5 +36,9 @@ export const MIGRATIONS: readonly string[] = [
     text TEXT NOT NULL,
     enabled INTEGER NOT NULL DEFAULT 1,
     position INTEGER NOT NULL
+  );`,
+  `CREATE TABLE settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
   );`
 ]

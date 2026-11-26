@@ -53,6 +53,12 @@ export function installRumbo(
       get: vi.fn(async () => undefined),
       save: vi.fn(async () => ({ id: 1 })),
       ...cvOver
+    },
+    settings: {
+      getFilters: vi.fn(async () => ({ countries: [], modes: [], languages: [], include: [], exclude: [], blockedCompanies: [], easyApplyOnly: false })),
+      saveFilters: vi.fn(async (f) => f),
+      isOnboarded: vi.fn(async () => true),
+      completeOnboarding: vi.fn(async () => undefined)
     }
   }
   window.rumbo = api

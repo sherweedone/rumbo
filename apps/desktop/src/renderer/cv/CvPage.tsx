@@ -4,7 +4,9 @@ import './cv.css'
 type DraftFact = { key: number; text: string; enabled: boolean }
 type Draft = { text: string; facts: DraftFact[] }
 
-export function CvPage() {
+type Props = { onSaved?: () => void }
+
+export function CvPage({ onSaved }: Props = {}) {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
@@ -58,6 +60,7 @@ export function CvPage() {
     try {
       await window.rumbo.cv.save(draft.text, draft.facts.filter((f) => f.text.trim()).map(({ text, enabled }) => ({ text, enabled })))
       setStatus('CV base guardado')
+      onSaved?.()
       setError(null)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))

@@ -1,15 +1,20 @@
 import {
   STAGES,
   addNote,
+  completeOnboarding,
   computeMetrics,
   createLead,
   getBaseCv,
+  getFilters,
+  isOnboarded,
   getTimeline,
   listLeads,
   moveLead,
   saveBaseCv,
+  saveFilters,
   type Db,
   type FactInput,
+  type Filters,
   type NewLead,
   type Stage
 } from '@rumbo/db'
@@ -69,4 +74,8 @@ export function registerIpc(ipc: IpcMainLike, db: Db, deps: IpcDeps = {}): void 
   ipc.handle(CHANNELS.cvImportPath, (_e, path: unknown) => importCv(asText(path)))
   ipc.handle(CHANNELS.cvGet, () => getBaseCv(db))
   ipc.handle(CHANNELS.cvSave, (_e, text: unknown, facts: unknown) => saveBaseCv(db, asText(text), asFacts(facts)))
+  ipc.handle(CHANNELS.settingsGetFilters, () => getFilters(db))
+  ipc.handle(CHANNELS.settingsSaveFilters, (_e, f: Filters) => saveFilters(db, f))
+  ipc.handle(CHANNELS.settingsIsOnboarded, () => isOnboarded(db))
+  ipc.handle(CHANNELS.settingsCompleteOnboarding, () => completeOnboarding(db))
 }
