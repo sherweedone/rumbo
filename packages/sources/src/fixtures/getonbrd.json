@@ -1,0 +1,262 @@
+{
+ "data": [
+  {
+   "id": "backend-developer-apside-remote-85f0",
+   "type": "job",
+   "attributes": {
+    "title": "Back-end Developer",
+    "description_headline": "Requerimientos del cargo",
+    "description": "<ul><li><strong>2 años o más de experiencia</strong> en cargos similares, desarrollando en <strong>Java</strong>.</li><li>Experiencia en análisis, diseño y desarrollo de software.</li><li>Experiencia con <strong>Java 17</strong> y microservicios con <strong>Quarkus</strong> y/o <strong>Spring Boot</strong>.</li><li>Conocimiento de <strong>AWS Cloud</strong>.</li><li>Experiencia con contenedores y ",
+    "projects": "<p>Con más de 10 años de experiencia en el mercado y un crecimiento constante, nos destacamos por centrarnos en el desarrollo profesional de nuestros talentos. Trabajamos en proyectos variados, abarcando sectores como seguros, retail, banca, gobierno e innovación pública.<br>Nuestro equipo está compuesto por profesionales altamente calificados en la industria, con una amplia experiencia y apasiona",
+    "functions_headline": "Funciones del cargo",
+    "functions": "<p>Buscamos un/a <strong>Developer Backend</strong> que forme parte de un equipo de producto. Trabajarás con perfiles de producto, comercial y tecnología para crear, desarrollar y mejorar sistemas que cumplan los objetivos del negocio.</p><p>Aquí no solo vas a programar. También vas a <strong>proponer, refinar y estimar</strong> las funcionalidades, y tu opinión técnica va a influir en cómo evoluc",
+    "benefits_headline": "Condiciones",
+    "benefits": "",
+    "desirable_headline": "Opcionales",
+    "desirable": "<ul><li>Experiencia en la industria <strong>financiera y/o de seguros</strong>.</li><li><strong>Certificaciones AWS</strong> (ej.: Cloud Practitioner, Developer Associate, Solutions Architect).</li><li>Experiencia en <strong>automatización de servicios</strong> y procesos.</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "es",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": 900,
+    "max_salary": 1200,
+    "published_at": 1795639175,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 34,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 1,
+       "type": "tag"
+      },
+      {
+       "id": 2,
+       "type": "tag"
+      },
+      {
+       "id": 53,
+       "type": "tag"
+      },
+      {
+       "id": 157,
+       "type": "tag"
+      },
+      {
+       "id": 209,
+       "type": "tag"
+      },
+      {
+       "id": 587,
+       "type": "tag"
+      },
+      {
+       "id": 797,
+       "type": "tag"
+      },
+      {
+       "id": 887,
+       "type": "tag"
+      },
+      {
+       "id": 36775,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "apside",
+      "type": "company",
+      "attributes": {
+       "name": "Apside",
+       "description": "Valoramos profundamente el profesionalismo y compromiso en nuestro equipo, el qu",
+       "long_description": "",
+       "projects": "<p>Con más de 10 años de experiencia en el mercado y un crecimiento constante, n",
+       "benefits": "",
+       "web": "http://www.apside.cl",
+       "twitter": "apsidecl",
+       "github": "",
+       "facebook": "apsidecl",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 22,
+        "max": 32
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/5190/isotipo_1024x1024"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/backend-developer-apside-remote-85f0"
+   }
+  },
+  {
+   "id": "sales-developer-representative-tcit-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Sales Developer Representative",
+    "description_headline": "Requisitos",
+    "description": "<ul><li>Ingeniería Comercial, Ingeniería en Administración o carrera afín.</li><li>Más de 2 años de experiencia en ventas, prospección o desarrollo comercial.</li><li>Experiencia en uso de CRM comercial (HubSpot, Salesforce u otros).</li><li>Prospección comercial B2B.</li><li>Estrategias de outbound sales.</li><li>Gestión de CRM.</li><li>Uso de herramientas de prospección digital (LinkedIn Sales N",
+    "projects": "En TCIT transformamos digitalmente a distintas organizaciones mediante soluciones de calidad, sostenibles e innovadoras, con metodologías ágiles y enfoque en desarrollo de software en tecnologías Cloud. Contamos con más de 9 años de experiencia construyendo softwares para diversos rubros (gestión agrícola, remates en línea, gestión de causas judiciales, monitoreo de certificaciones para trabajador",
+    "functions_headline": "Responsabilidades",
+    "functions": "<p>Identificar, prospectar y calificar potenciales clientes para las soluciones tecnológicas de TCIT, generando oportunidades comerciales calificadas para el equipo de ventas mediante una gestión proactiva de leads y prospección outbound, contribuyendo al crecimiento del pipeline comercial.</p><ul><li>Identificar y prospectar potenciales clientes mediante herramientas digitales (LinkedIn, bases de",
+    "benefits_headline": "Beneficios",
+    "benefits": "<ul><li>Modalidad de trabajo presencial en la comuna de Providencia.</li><li>Horario de 44 horas semanales: L a J 8:00 - 18:00, V 8:00 - 17:00.</li></ul>",
+    "desirable_headline": "Deseable",
+    "desirable": "<ul><li>Experiencia en ventas B2B o generación de leads.</li><li>Experiencia en roles de Business Development, Sales Development, Inside Sales o similares.</li><li>Idealmente experiencia en entornos SaaS o tecnológicos.</li></ul>",
+    "remote": false,
+    "remote_modality": "no_remote",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Sales",
+    "perks": [
+     "health_coverage",
+     "computer_provided",
+     "informal_dresscode",
+     "beverages_and_snacks"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1795541589,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 8,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 184,
+       "type": "tag"
+      },
+      {
+       "id": 1022,
+       "type": "tag"
+      },
+      {
+       "id": 1328,
+       "type": "tag"
+      },
+      {
+       "id": 1743,
+       "type": "tag"
+      },
+      {
+       "id": 5915,
+       "type": "tag"
+      },
+      {
+       "id": 37018,
+       "type": "tag"
+      },
+      {
+       "id": 38031,
+       "type": "tag"
+      },
+      {
+       "id": 38602,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "tcit",
+      "type": "company",
+      "attributes": {
+       "name": "TCIT",
+       "description": "Líderes en desarrollo de software en modalidad cloud",
+       "long_description": "<p>Nuestro propósito en TCIT es transformar digitalmente a distintas organizacio",
+       "projects": "<div>En TCIT lideramos proyectos de desarrollo de software en modalidad cloud pa",
+       "benefits": "<p>- Modalidad de trabajo presencial en la comuna de Providencia.&nbsp;<br>- Hor",
+       "web": "http://www.tcit.cl",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 10,
+        "max": 20
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/2314/TCIT_isotipo-colo"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/sales-developer-representative-tcit-santiago"
+   }
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "per_page": 2,
+  "total_pages": 34
+ }
+}

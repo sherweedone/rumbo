@@ -2,7 +2,7 @@ import type { OfferInput } from '@rumbo/db/shared'
 
 export type SearchQuery = { keywords: string[]; countries: string[]; maxAgeDays?: number }
 
-export type SourceContext = { fetch: typeof fetch; boards: string[]; now: Date }
+export type SourceContext = { fetch: typeof fetch; boards: string[]; now: Date; minGapMs?: number }
 
 export interface JobSource {
   id: string
