@@ -19,3 +19,21 @@ export type { LeadEvent } from './events'
 export type { Metrics } from './metrics'
 export type { BaseCv, Fact, FactInput } from './cv'
 export type { Filters } from './settings'
+
+export type OfferInput = {
+  source: string
+  externalId: string
+  url: string
+  applyUrl?: string
+  company: string
+  title: string
+  description: string
+  location?: string
+  country?: string
+  mode?: import('./leads').LeadMode
+  salaryMin?: number
+  salaryMax?: number
+  currency?: string
+  postedAt?: string
+  attribution?: string
+}
