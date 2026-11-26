@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CrmPage } from './crm/CrmPage'
 import { Placeholder } from './Placeholder'
 import { Sidebar } from './Sidebar'
 import { SECTIONS, sectionForKey, type SectionId } from './routes'
@@ -26,7 +27,7 @@ export function App() {
     <div className="app">
       <Sidebar active={active} onSelect={setActive} theme={theme} onToggleTheme={toggle} />
       <main className="content">
-        <Placeholder title={section.label} phase={section.phase} />
+        {active === 'crm' ? <CrmPage /> : <Placeholder title={section.label} phase={section.phase} />}
       </main>
     </div>
   )

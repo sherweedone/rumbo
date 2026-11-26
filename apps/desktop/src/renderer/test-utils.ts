@@ -1,0 +1,49 @@
+import { vi } from 'vitest'
+import type { Lead, LeadEvent, Metrics, Stage } from '@rumbo/db'
+import type { RumboApi } from '../shared/api'
+
+export function makeLead(over: Partial<Lead> = {}): Lead {
+  const id = over.id ?? 1
+  return {
+    id,
+    company: `Empresa ${id}`,
+    title: 'Desarrolladora',
+    url: `https://x.test/${id}`,
+    source: 'getonbrd',
+    stage: 'Descubierta',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    ...over
+  }
+}
+
+export function installRumbo(leads: Lead[] = [], over: Partial<RumboApi['leads']> = {}) {
+  const store = [...leads]
+  const events: Record<number, LeadEvent[]> = {}
+  const api: RumboApi = {
+    leads: {
+      list: vi.fn(async () => [...store]),
+      create: vi.fn(async (input) => {
+        const lead = makeLead({ ...input, id: store.length + 1 })
+        store.push(lead)
+        return lead
+      }),
+      move: vi.fn(async (id: number, to: Stage) => {
+        const i = store.findIndex((l) => l.id === id)
+        const next = { ...store[i]!, stage: to }
+        store[i] = next
+        return next
+      }),
+      addNote: vi.fn(async (id: number, text: string) => {
+        const ev: LeadEvent = { id: Date.now(), leadId: id, kind: 'note', text, at: new Date().toISOString() }
+        events[id] = [...(events[id] ?? []), ev]
+        return ev
+      }),
+      timeline: vi.fn(async (id: number) => events[id] ?? []),
+      ...over
+    },
+    metrics: { get: vi.fn(async () => ({ total: store.length }) as unknown as Metrics) }
+  }
+  window.rumbo = api
+  return api
+}
