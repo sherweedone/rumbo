@@ -1,12 +1,14 @@
 import { STAGES, type Stage } from '@rumbo/db'
 import { useMemo, useState } from 'react'
 import './crm.css'
+import { Kanban } from './Kanban'
 import { LeadTable } from './LeadTable'
 import { NewLeadDialog } from './NewLeadDialog'
 import { useLeads } from './useLeads'
 
 export function CrmPage() {
-  const { leads, loading, error, create } = useLeads()
+  const { leads, loading, error, create, move } = useLeads()
+  const [view, setView] = useState<'tabla' | 'kanban'>('tabla')
   const [query, setQuery] = useState('')
   const [stage, setStage] = useState<Stage | ''>('')
   const [creating, setCreating] = useState(false)
@@ -44,6 +46,10 @@ export function CrmPage() {
             <option key={s} value={s}>{s}</option>
           ))}
         </select>
+        <div className="view-toggle" role="group" aria-label="Vista">
+          <button type="button" aria-pressed={view === 'tabla'} onClick={() => setView('tabla')}>Tabla</button>
+          <button type="button" aria-pressed={view === 'kanban'} onClick={() => setView('kanban')}>Kanban</button>
+        </div>
       </div>
       {error && <p role="alert" className="form-error">{error}</p>}
       {!loading && leads.length === 0 ? (
@@ -57,7 +63,11 @@ export function CrmPage() {
       ) : visible.length === 0 && !loading ? (
         <div className="empty"><p className="empty-title">Sin resultados</p></div>
       ) : (
-        <LeadTable leads={visible} onOpen={setOpenId} />
+        view === 'tabla' ? (
+          <LeadTable leads={visible} onOpen={setOpenId} />
+        ) : (
+          <Kanban leads={visible} onMove={(id, to) => void move(id, to)} onOpen={setOpenId} />
+        )
       )}
       {creating && <NewLeadDialog onSave={create} onClose={() => setCreating(false)} />}
     </section>
