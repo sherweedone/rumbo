@@ -16,3 +16,14 @@ export { moveLead, addNote, getTimeline, type LeadEvent } from './events'
 export { computeMetrics, type Metrics } from './metrics'
 export { saveBaseCv, getBaseCv, type BaseCv, type Fact, type FactInput } from './cv'
 export { getFilters, saveFilters, isOnboarded, completeOnboarding, type Filters } from './settings'
+export type { OfferInput } from './shared'
+export {
+  upsertOffers,
+  setOfferScore,
+  listOffers,
+  dismissOffer,
+  promoteOffer,
+  countNewOffers,
+  type Offer,
+  type OfferStatus
+} from './offers'

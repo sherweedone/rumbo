@@ -40,5 +40,30 @@ export const MIGRATIONS: readonly string[] = [
   `CREATE TABLE settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
-  );`
+  );`,
+  `CREATE TABLE offers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source TEXT NOT NULL,
+    external_id TEXT NOT NULL,
+    url TEXT NOT NULL,
+    apply_url TEXT,
+    company TEXT NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    location TEXT,
+    country TEXT,
+    mode TEXT,
+    salary_min REAL,
+    salary_max REAL,
+    currency TEXT,
+    posted_at TEXT,
+    attribution TEXT,
+    fetched_at TEXT NOT NULL,
+    score INTEGER,
+    reasons TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'new',
+    lead_id INTEGER REFERENCES leads(id) ON DELETE SET NULL,
+    UNIQUE (source, external_id)
+  );
+  CREATE INDEX idx_offers_status ON offers(status, score);`
 ]

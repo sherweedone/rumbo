@@ -19,6 +19,7 @@ export type { LeadEvent } from './events'
 export type { Metrics } from './metrics'
 export type { BaseCv, Fact, FactInput } from './cv'
 export type { Filters } from './settings'
+export type { Offer, OfferStatus } from './offers'
 
 export type OfferInput = {
   source: string
