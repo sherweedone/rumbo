@@ -110,7 +110,7 @@ Contratos: Greenhouse `GET https://boards-api.greenhouse.io/v1/boards/<token>/jo
 ### Task 5: Ofertas en la base de datos
 
 **Files:**
-- Modify: `packages/db/src/migrations.ts` (migración 6), `packages/db/src/index.ts`, `packages/db/src/shared.ts`
+- Modify: `packages/db/src/migrations.ts` (migración 5), `packages/db/src/index.ts`, `packages/db/src/shared.ts`
 - Create: `packages/db/src/offers.ts`
 - Test: `packages/db/src/offers.test.ts`
 
