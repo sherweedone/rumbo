@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { extname } from 'node:path'
 import mammoth from 'mammoth'
 import { PDFParse } from 'pdf-parse'
@@ -10,9 +10,18 @@ export class NoTextError extends Error {
   }
 }
 
-export type ImportResult =
-  | { ok: true; text: string; facts: string[] }
-  | { ok: false; code: 'no-text' | 'unsupported' | 'read'; message: string }
+export type { ImportResult } from '../shared/api'
+import type { ImportResult } from '../shared/api'
+
+const SUPPORTED = ['.txt', '.md', '.pdf', '.docx']
+const MAX_BYTES = 10 * 1024 * 1024
+
+export class FileTooLargeError extends Error {
+  constructor() {
+    super('El archivo es demasiado grande. El máximo son 10 MB.')
+    this.name = 'FileTooLargeError'
+  }
+}
 
 async function pdfText(buffer: Buffer): Promise<string> {
   const parser = new PDFParse({ data: new Uint8Array(buffer) })
@@ -25,6 +34,10 @@ async function pdfText(buffer: Buffer): Promise<string> {
 
 export async function extractText(path: string): Promise<string> {
   const ext = extname(path).toLowerCase()
+  if (!SUPPORTED.includes(ext)) {
+    throw new Error(`Formato no soportado: ${ext || 'sin extensión'}. Usa PDF, DOCX o TXT.`)
+  }
+  if ((await stat(path)).size > MAX_BYTES) throw new FileTooLargeError()
   const buffer = await readFile(path)
   let text: string
   if (ext === '.txt' || ext === '.md') text = buffer.toString('utf8')
@@ -61,6 +74,7 @@ export async function importCv(path: string): Promise<ImportResult> {
     return { ok: true, text, facts: proposeFacts(text) }
   } catch (e) {
     if (e instanceof NoTextError) return { ok: false, code: 'no-text', message: e.message }
+    if (e instanceof FileTooLargeError) return { ok: false, code: 'too-large', message: e.message }
     const message = e instanceof Error ? e.message : String(e)
     return { ok: false, code: /formato/i.test(message) ? 'unsupported' : 'read', message }
   }

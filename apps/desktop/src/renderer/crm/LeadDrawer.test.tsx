@@ -70,3 +70,20 @@ describe('CrmPage drawer', () => {
     expect(row).toHaveFocus()
   })
 })
+
+describe('CrmPage create errors', () => {
+  it('shows a readable duplicate message and keeps the form open', async () => {
+    installRumbo([], {
+      create: async () => ({ ok: false as const, code: 'duplicate' as const, message: 'Ya existe un lead con esa oferta.' })
+    })
+    render(<CrmPage />)
+    await screen.findByText('Aún no hay postulaciones')
+    await userEvent.click(screen.getAllByRole('button', { name: /nuevo lead/i })[0]!)
+    await userEvent.type(screen.getByLabelText('Empresa'), 'Acme')
+    await userEvent.type(screen.getByLabelText('Cargo'), 'Dev')
+    await userEvent.type(screen.getByLabelText('Enlace'), 'https://a.test/1')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ya existe un lead con esa oferta.')
+    expect(screen.getByRole('dialog', { name: 'Nuevo lead' })).toBeInTheDocument()
+  })
+})

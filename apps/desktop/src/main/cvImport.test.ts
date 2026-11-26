@@ -1,3 +1,5 @@
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { NoTextError, extractText, importCv, proposeFacts } from './cvImport'
@@ -41,5 +43,19 @@ describe('importCv', () => {
   it('returns a readable error and no CV for a scanned pdf', async () => {
     const r = await importCv(fx('scanned.pdf'))
     expect(r).toEqual({ ok: false, code: 'no-text', message: expect.stringMatching(/no se pudo leer texto/i) })
+  })
+})
+
+describe('importCv limits', () => {
+  it('rejects an unsupported extension before touching the file', async () => {
+    const r = await importCv('/nonexistent/video.mov')
+    expect(r).toMatchObject({ ok: false, code: 'unsupported' })
+  })
+
+  it('rejects files over 10 MB without reading them', async () => {
+    const path = join(mkdtempSync(join(tmpdir(), 'rumbo-')), 'big.txt')
+    writeFileSync(path, Buffer.alloc(11 * 1024 * 1024, 97))
+    const r = await importCv(path)
+    expect(r).toMatchObject({ ok: false, code: 'too-large', message: expect.stringMatching(/demasiado grande/i) })
   })
 })

@@ -30,7 +30,7 @@ export function installRumbo(
       create: vi.fn(async (input) => {
         const lead = makeLead({ ...input, id: store.length + 1 })
         store.push(lead)
-        return lead
+        return { ok: true as const, lead }
       }),
       move: vi.fn(async (id: number, to: Stage) => {
         const i = store.findIndex((l) => l.id === id)

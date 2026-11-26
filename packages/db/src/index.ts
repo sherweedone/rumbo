@@ -6,6 +6,8 @@ export {
   getLead,
   listLeads,
   DuplicateLeadError,
+  InvalidLeadError,
+  normalizeUrl,
   type Lead,
   type NewLead,
   type LeadMode

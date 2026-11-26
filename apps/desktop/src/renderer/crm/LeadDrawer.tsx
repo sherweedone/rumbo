@@ -1,5 +1,6 @@
 import { STAGES, type Lead, type LeadEvent, type Stage } from '@rumbo/db/shared'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEscapeLayer } from '../useEscape'
 import { StageBadge } from './StageBadge'
 import { Timeline } from './Timeline'
 
@@ -13,6 +14,11 @@ export function LeadDrawer({ lead, onClose, onMove }: Props) {
   const [events, setEvents] = useState<LeadEvent[]>([])
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const panel = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    panel.current?.focus()
+  }, [lead.id])
 
   useEffect(() => {
     let alive = true
@@ -25,11 +31,7 @@ export function LeadDrawer({ lead, onClose, onMove }: Props) {
     }
   }, [lead.id, lead.stage])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  useEscapeLayer(onClose)
 
   const addNote = async (e: FormEvent) => {
     e.preventDefault()
@@ -45,7 +47,7 @@ export function LeadDrawer({ lead, onClose, onMove }: Props) {
   }
 
   return (
-    <aside className="drawer" role="complementary" aria-label="Detalle del lead">
+    <aside ref={panel} tabIndex={-1} className="drawer" role="complementary" aria-label="Detalle del lead">
       <header className="drawer-head">
         <div>
           <h2 className="drawer-title">{lead.company}</h2>

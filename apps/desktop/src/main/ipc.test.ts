@@ -88,3 +88,28 @@ describe('registerIpc settings', () => {
     expect(ipc.invoke('settings:isOnboarded')).toBe(true)
   })
 })
+
+describe('registerIpc leads.create result', () => {
+  it('returns ok with the lead', () => {
+    const ipc = fakeIpcMain()
+    registerIpc(ipc, openDb(':memory:'))
+    const r = ipc.invoke('leads:create', lead) as { ok: boolean; lead: { company: string } }
+    expect(r.ok).toBe(true)
+    expect(r.lead.company).toBe('Acme')
+  })
+
+  it('returns a readable duplicate result instead of throwing', () => {
+    const ipc = fakeIpcMain()
+    registerIpc(ipc, openDb(':memory:'))
+    ipc.invoke('leads:create', lead)
+    expect(ipc.invoke('leads:create', { ...lead, url: 'https://x.test/1/' })).toEqual({
+      ok: false, code: 'duplicate', message: expect.stringMatching(/ya existe/i)
+    })
+  })
+
+  it('returns an invalid result for a non-http url', () => {
+    const ipc = fakeIpcMain()
+    registerIpc(ipc, openDb(':memory:'))
+    expect(ipc.invoke('leads:create', { ...lead, url: 'hola' })).toMatchObject({ ok: false, code: 'invalid' })
+  })
+})

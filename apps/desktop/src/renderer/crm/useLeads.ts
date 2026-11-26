@@ -1,5 +1,5 @@
 import type { Lead, NewLead, Stage } from '@rumbo/db/shared'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 export type UseLeads = {
   leads: Lead[]
@@ -16,6 +16,8 @@ export function useLeads(): UseLeads {
   const [leads, setLeads] = useState<Lead[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const leadsRef = useRef(leads)
+  leadsRef.current = leads
 
   const reload = useCallback(async () => {
     try {
@@ -33,22 +35,21 @@ export function useLeads(): UseLeads {
   }, [reload])
 
   const create = useCallback(async (input: NewLead) => {
-    const lead = await window.rumbo.leads.create(input)
-    setLeads((prev) => [lead, ...prev])
-    return lead
+    const result = await window.rumbo.leads.create(input)
+    if (!result.ok) throw new Error(result.message)
+    setLeads((prev) => [result.lead, ...prev])
+    return result.lead
   }, [])
 
   const move = useCallback(async (id: number, to: Stage) => {
-    let previous: Lead[] = []
-    setLeads((prev) => {
-      previous = prev
-      return prev.map((l) => (l.id === id ? { ...l, stage: to } : l))
-    })
+    const previousStage = leadsRef.current.find((l) => l.id === id)?.stage
+    setError(null)
+    setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, stage: to } : l)))
     try {
       const updated = await window.rumbo.leads.move(id, to)
       setLeads((prev) => prev.map((l) => (l.id === id ? updated : l)))
     } catch (e) {
-      setLeads(previous)
+      if (previousStage) setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, stage: previousStage } : l)))
       setError(message(e))
     }
   }, [])

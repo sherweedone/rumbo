@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DuplicateLeadError, createLead, listLeads, openDb } from './index'
+import { DuplicateLeadError, InvalidLeadError, createLead, listLeads, openDb } from './index'
 
 const base = { company: 'Acme', title: 'Dev', url: 'https://x.test/1', source: 'getonbrd' }
 
@@ -38,5 +38,27 @@ describe('leads', () => {
     first.close()
     const second = openDb(path)
     expect(listLeads(second)).toHaveLength(1)
+  })
+})
+
+describe('lead urls', () => {
+  it('createLead treats trailing slash, tracking params, hash and host case as the same url', () => {
+    const db = openDb(':memory:')
+    createLead(db, { ...base, url: 'https://Jobs.Test/job' })
+    for (const url of ['https://jobs.test/job/', 'https://jobs.test/job?utm_source=x', 'https://jobs.test/job#apply']) {
+      expect(() => createLead(db, { ...base, url })).toThrow(DuplicateLeadError)
+    }
+  })
+
+  it('createLead keeps meaningful query params as different jobs', () => {
+    const db = openDb(':memory:')
+    createLead(db, { ...base, url: 'https://jobs.test/view?id=1' })
+    expect(() => createLead(db, { ...base, url: 'https://jobs.test/view?id=2' })).not.toThrow()
+  })
+
+  it('createLead rejects non-http urls with InvalidLeadError', () => {
+    const db = openDb(':memory:')
+    expect(() => createLead(db, { ...base, url: 'hola' })).toThrow(InvalidLeadError)
+    expect(() => createLead(db, { ...base, url: 'file:///etc/passwd' })).toThrow(InvalidLeadError)
   })
 })

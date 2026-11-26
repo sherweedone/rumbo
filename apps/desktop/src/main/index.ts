@@ -1,6 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { openDb } from '@rumbo/db'
 import { registerIpc } from './ipc'
+import { isInternalUrl } from './navigation'
 import { join } from 'node:path'
 
 app.setName('Rumbo')
@@ -19,6 +20,9 @@ function createWindow(): void {
       nodeIntegration: false,
       sandbox: true
     }
+  })
+  win.webContents.on('will-navigate', (event, url) => {
+    if (!isInternalUrl(url, process.env['ELECTRON_RENDERER_URL'])) event.preventDefault()
   })
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) void shell.openExternal(url)

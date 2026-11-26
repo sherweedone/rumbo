@@ -56,3 +56,4 @@
 .note-form { display: grid; gap: 8px; }
 
 .table-wrap { overflow-x: auto; border-radius: var(--radius); }
+.drawer:focus { outline: none; }

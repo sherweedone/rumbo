@@ -10,7 +10,7 @@ import { SECTIONS, sectionForKey, type SectionId } from './routes'
 import { useTheme } from './theme'
 
 export function App() {
-  const [active, setActive] = useState<SectionId>('inicio')
+  const [active, setActive] = useState<SectionId>('crm')
   const { theme, toggle } = useTheme()
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [onboarded, setOnboarded] = useState<boolean | null>(null)
@@ -39,6 +39,17 @@ export function App() {
   const clearIntent = useCallback(() => setIntent(null), [])
 
   useEffect(() => {
+    // Un archivo soltado fuera de la zona de arrastre no debe abrirse en la ventana.
+    const block = (e: Event) => e.preventDefault()
+    window.addEventListener('dragover', block)
+    window.addEventListener('drop', block)
+    return () => {
+      window.removeEventListener('dragover', block)
+      window.removeEventListener('drop', block)
+    }
+  }, [])
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey)) return
       if (e.key.toLowerCase() === 'k') {
@@ -61,7 +72,7 @@ export function App() {
     <div className="app">
       <Sidebar active={active} onSelect={setActive} theme={theme} onToggleTheme={toggle} />
       <main className="content">
-        {active === 'crm' ? <CrmPage intent={intent} onIntentHandled={clearIntent} /> : active === 'cvs' ? <CvPage /> : <Placeholder title={section.label} phase={section.phase} />}
+        {active === 'crm' ? <CrmPage intent={intent} onIntentHandled={clearIntent} /> : active === 'cvs' ? <CvPage /> : <Placeholder title={section.label} phase={section.phase} onGoCrm={() => setActive('crm')} />}
       </main>
       {onboarded === false && <Onboarding onDone={() => setOnboarded(true)} />}
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} onOpenLead={openLead} />

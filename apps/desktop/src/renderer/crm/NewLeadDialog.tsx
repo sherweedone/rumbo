@@ -1,5 +1,6 @@
 import type { NewLead } from '@rumbo/db/shared'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
+import { useEscapeLayer } from '../useEscape'
 
 type Props = { onSave: (input: NewLead) => Promise<unknown>; onClose: () => void }
 
@@ -10,11 +11,7 @@ export function NewLeadDialog({ onSave, onClose }: Props) {
   const [source, setSource] = useState('manual')
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  useEscapeLayer(onClose)
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()

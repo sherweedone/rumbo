@@ -4,6 +4,8 @@ import {
   completeOnboarding,
   computeMetrics,
   createLead,
+  DuplicateLeadError,
+  InvalidLeadError,
   getBaseCv,
   getFilters,
   isOnboarded,
@@ -18,7 +20,7 @@ import {
   type NewLead,
   type Stage
 } from '@rumbo/db'
-import { CHANNELS, type LeadFilter } from '../shared/api'
+import { CHANNELS, type CreateLeadResult, type LeadFilter } from '../shared/api'
 import { importCv } from './cvImport'
 
 export type IpcMainLike = {
@@ -54,15 +56,22 @@ export function registerIpc(ipc: IpcMainLike, db: Db, deps: IpcDeps = {}): void 
       ...(filter?.query !== undefined && { query: String(filter.query) })
     })
   )
-  ipc.handle(CHANNELS.leadsCreate, (_e, input: NewLead) =>
-    createLead(db, {
+  ipc.handle(CHANNELS.leadsCreate, (_e, input: NewLead): CreateLeadResult => {
+    const clean: NewLead = {
       ...input,
       company: asText(input?.company),
       title: asText(input?.title),
       url: asText(input?.url),
       source: asText(input?.source)
-    })
-  )
+    }
+    try {
+      return { ok: true, lead: createLead(db, clean) }
+    } catch (e) {
+      if (e instanceof DuplicateLeadError) return { ok: false, code: 'duplicate', message: e.message }
+      if (e instanceof InvalidLeadError) return { ok: false, code: 'invalid', message: e.message }
+      throw e
+    }
+  })
   ipc.handle(CHANNELS.leadsMove, (_e, id: unknown, to: unknown) => moveLead(db, asId(id), asStage(to)))
   ipc.handle(CHANNELS.leadsAddNote, (_e, id: unknown, text: unknown) => addNote(db, asId(id), asText(text)))
   ipc.handle(CHANNELS.leadsTimeline, (_e, id: unknown) => getTimeline(db, asId(id)))

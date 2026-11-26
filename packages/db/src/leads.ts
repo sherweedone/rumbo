@@ -17,9 +17,34 @@ export type NewLead = {
 
 export type Lead = NewLead & { id: number; stage: Stage; createdAt: string; updatedAt: string }
 
+export class InvalidLeadError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'InvalidLeadError'
+  }
+}
+
+const TRACKING_PARAM = /^(utm_|fbclid$|gclid$|mc_)/i
+
+// Misma oferta, distinta escritura: sin hash, sin parámetros de seguimiento, sin barra final.
+export function normalizeUrl(raw: string): string {
+  let url: URL
+  try {
+    url = new URL(raw.trim())
+  } catch {
+    throw new InvalidLeadError('El enlace no es una URL válida. Debe empezar por http o https.')
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new InvalidLeadError('El enlace debe empezar por http o https.')
+  }
+  url.hash = ''
+  for (const key of [...url.searchParams.keys()]) if (TRACKING_PARAM.test(key)) url.searchParams.delete(key)
+  return `${url.origin}${url.pathname.replace(/\/+$/, '')}${url.search}`
+}
+
 export class DuplicateLeadError extends Error {
   constructor(public readonly url: string) {
-    super(`Ya existe un lead con la URL ${url}`)
+    super(`Ya existe un lead con esta oferta: ${url}`)
     this.name = 'DuplicateLeadError'
   }
 }
@@ -60,6 +85,7 @@ export function rowToLead(r: Row): Lead {
 
 export function createLead(db: Db, input: NewLead, now: Date = new Date()): Lead {
   const at = now.toISOString()
+  const url = normalizeUrl(input.url)
   try {
     const info = db
       .prepare(
@@ -69,7 +95,7 @@ export function createLead(db: Db, input: NewLead, now: Date = new Date()): Lead
       .run(
         input.company,
         input.title,
-        input.url,
+        url,
         input.source,
         input.country ?? null,
         input.salary ?? null,
@@ -82,7 +108,7 @@ export function createLead(db: Db, input: NewLead, now: Date = new Date()): Lead
     return getLead(db, Number(info.lastInsertRowid)) as Lead
   } catch (e) {
     if (e instanceof Error && 'code' in e && e.code === 'SQLITE_CONSTRAINT_UNIQUE') {
-      throw new DuplicateLeadError(input.url)
+      throw new DuplicateLeadError(url)
     }
     throw e
   }

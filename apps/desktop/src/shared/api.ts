@@ -19,14 +19,18 @@ export const CHANNELS = {
 
 export type ImportResult =
   | { ok: true; text: string; facts: string[] }
-  | { ok: false; code: 'no-text' | 'unsupported' | 'read'; message: string }
+  | { ok: false; code: 'no-text' | 'unsupported' | 'too-large' | 'read'; message: string }
+
+export type CreateLeadResult =
+  | { ok: true; lead: Lead }
+  | { ok: false; code: 'duplicate' | 'invalid'; message: string }
 
 export type LeadFilter = { stage?: Stage; query?: string }
 
 export type RumboApi = {
   leads: {
     list: (filter?: LeadFilter) => Promise<Lead[]>
-    create: (input: NewLead) => Promise<Lead>
+    create: (input: NewLead) => Promise<CreateLeadResult>
     move: (id: number, to: Stage) => Promise<Lead>
     addNote: (id: number, text: string) => Promise<LeadEvent>
     timeline: (id: number) => Promise<LeadEvent[]>
