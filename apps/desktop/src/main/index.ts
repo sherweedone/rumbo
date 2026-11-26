@@ -3,6 +3,8 @@ import { openDb } from '@rumbo/db'
 import { registerIpc } from './ipc'
 import { join } from 'node:path'
 
+app.setName('Rumbo')
+
 function createWindow(): void {
   const win = new BrowserWindow({
     width: 1280,

@@ -71,3 +71,20 @@ describe('registerIpc cv', () => {
     expect(r).toMatchObject({ ok: false, code: 'no-text' })
   })
 })
+
+describe('registerIpc settings', () => {
+  it('settings.saveFilters normalizes and settings.getFilters returns it', () => {
+    const ipc = fakeIpcMain()
+    registerIpc(ipc, openDb(':memory:'))
+    ipc.invoke('settings:saveFilters', { countries: [' Chile ', ''], modes: [], languages: [], include: [], exclude: [], blockedCompanies: [], easyApplyOnly: false })
+    expect((ipc.invoke('settings:getFilters') as { countries: string[] }).countries).toEqual(['Chile'])
+  })
+
+  it('onboarding flag flips after completeOnboarding', () => {
+    const ipc = fakeIpcMain()
+    registerIpc(ipc, openDb(':memory:'))
+    expect(ipc.invoke('settings:isOnboarded')).toBe(false)
+    ipc.invoke('settings:completeOnboarding')
+    expect(ipc.invoke('settings:isOnboarded')).toBe(true)
+  })
+})
