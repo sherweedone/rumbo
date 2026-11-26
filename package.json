@@ -1,0 +1,13 @@
+{
+  "name": "rumbo",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.2",
+  "scripts": {
+    "dev": "pnpm --filter @rumbo/desktop dev",
+    "build": "pnpm --filter @rumbo/desktop build",
+    "test": "pnpm -r --if-present test",
+    "dist": "pnpm --filter @rumbo/desktop dist"
+  }
+}
