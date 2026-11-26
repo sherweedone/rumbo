@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss">
+  <channel>
+    <title>We Work Remotely: Remote jobs in design, programming, marketing and more</title>
+    <link>https://weworkremotely.com/categories/remote-programming-jobs.rss</link>
+    <description>We Work Remotely: Remote jobs in design, programming, marketing and more</description>
+    <language>en-US</language>
+    <ttl>60</ttl>
+    <item>
+      <media:content url="https://wwr-pro.s3.amazonaws.com/logos/0171/6715/logo.gif" type="image/png"/>
+      <title>Karat: Software Engineer Interviewer</title>
+      <region>Anywhere in the World</region>
+      <category>Full-Stack Programming</category>
+      <description>&lt;img src="https://we-work-remotely.imgix.net/logos/0171/6715/logo.gif?ixlib=rails-4.0.0&amp;w=50&amp;h=50&amp;dpr=2&amp;fit=fill&amp;auto=compress" /&gt;
+
+&lt;p&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; Seattle
+    &lt;br /&gt;&lt;strong&gt;URL:&lt;/strong&gt; &lt;a href="https://karat.com/"&gt;https://karat.com/&lt;/a&gt;
+&lt;/p&gt;
+
+&lt;p&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Come join Karat's&lt;/strong&gt; &lt;a href="https://karat.com/candidates/interview-engineers/"&gt;&lt;strong&</description>
+      <pubDate>Fri, 06 Nov 2026 18:27:52 +0000</pubDate>
+      <guid>https://weworkremotely.com/remote-jobs/karat-software-engineer-interviewer</guid>
+      <link>https://weworkremotely.com/remote-jobs/karat-software-engineer-interviewer</link>
+    </item>
+<item>
+      <title>Golden 1 Credit Union: Web Applications Programmer II (Sitecore Development Required)</title>
+      <region>California</region>
+      <category>Full-Stack Programming</category>
+      <description>
+
+&lt;p&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; 8945 Cal Center Dr, Sacramento, CA 95826, USA
+    &lt;br /&gt;&lt;strong&gt;URL:&lt;/strong&gt; &lt;a href="http://golden1.com"&gt;http://golden1.com&lt;/a&gt;
+&lt;/p&gt;
+
+&lt;div&gt;JOB TITLE: Web Applications Programmer II 
+Department: IT – Digital Platform Delivery&amp;nbsp;
+STATUS: EXEMPT 
+JOB CODE: 1711
+PAY GRADE: 20S
+PAY SCALE: $102,050.00 - $115,000.00 Annually
+&amp;nbsp;
+LOCATION: Remote in CA only&amp;nbsp;&amp;nbsp;
+GENERAL DESCR</description>
+      <pubDate>Thu, 05 Nov 2026 21:24:38 +0000</pubDate>
+      <guid>https://weworkremotely.com/remote-jobs/golden-1-credit-union-web-applications-programmer-ii-sitecore-development-required</guid>
+      <link>https://weworkremotely.com/remote-jobs/golden-1-credit-union-web-applications-programmer-ii-sitecore-development-required</link>
+    </item>
+</channel>
+</rss>

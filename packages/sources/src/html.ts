@@ -20,6 +20,7 @@ export function htmlToText(html: string): string {
     .replace(/<li[^>]*>/gi, '\n- ')
     .replace(/<\/(p|div|h[1-6]|ul|ol|tr)>/gi, '\n')
     .replace(/<[^>]+>/g, '')
+    .replace(/<[^>]*$/, '')
   return decodeEntities(text)
     .split('\n')
     .map((line) => line.replace(/[ \t ]+/g, ' ').trim())

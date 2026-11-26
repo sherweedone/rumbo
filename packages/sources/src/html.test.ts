@@ -19,6 +19,10 @@ describe('htmlToText', () => {
     expect(htmlToText('<p>a</p><p></p><p></p><p>b</p>')).toBe('a\n\nb')
   })
 
+  it('drops a dangling unfinished tag at the end', () => {
+    expect(htmlToText('Hola <a href="https://x.test')).toBe('Hola')
+  })
+
   it('returns an empty string for empty input', () => {
     expect(htmlToText('')).toBe('')
   })
