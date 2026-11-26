@@ -23,3 +23,5 @@ export {
   type NewLead,
   type LeadMode
 } from './leads'
+export { moveLead, addNote, getTimeline, type LeadEvent } from './events'
+export { computeMetrics, type Metrics } from './metrics'
