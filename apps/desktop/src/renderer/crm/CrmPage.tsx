@@ -1,7 +1,8 @@
 import { STAGES, type Stage } from '@rumbo/db'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import './crm.css'
 import { Kanban } from './Kanban'
+import { LeadDrawer } from './LeadDrawer'
 import { LeadTable } from './LeadTable'
 import { NewLeadDialog } from './NewLeadDialog'
 import { useLeads } from './useLeads'
@@ -12,7 +13,18 @@ export function CrmPage() {
   const [query, setQuery] = useState('')
   const [stage, setStage] = useState<Stage | ''>('')
   const [creating, setCreating] = useState(false)
-  const [, setOpenId] = useState<number | null>(null)
+  const [openId, setOpenId] = useState<number | null>(null)
+  const opener = useRef<HTMLElement | null>(null)
+
+  const open = useCallback((id: number) => {
+    opener.current = document.activeElement as HTMLElement | null
+    setOpenId(id)
+  }, [])
+  const close = useCallback(() => {
+    setOpenId(null)
+    opener.current?.focus()
+  }, [])
+  const openLead = openId === null ? undefined : leads.find((l) => l.id === openId)
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -64,11 +76,12 @@ export function CrmPage() {
         <div className="empty"><p className="empty-title">Sin resultados</p></div>
       ) : (
         view === 'tabla' ? (
-          <LeadTable leads={visible} onOpen={setOpenId} />
+          <LeadTable leads={visible} onOpen={open} />
         ) : (
-          <Kanban leads={visible} onMove={(id, to) => void move(id, to)} onOpen={setOpenId} />
+          <Kanban leads={visible} onMove={(id, to) => void move(id, to)} onOpen={open} />
         )
       )}
+      {openLead && <LeadDrawer lead={openLead} onClose={close} onMove={(id, to) => void move(id, to)} />}
       {creating && <NewLeadDialog onSave={create} onClose={() => setCreating(false)} />}
     </section>
   )

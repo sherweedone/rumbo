@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { openDb } from '@rumbo/db'
 import { registerIpc } from './ipc'
 import { join } from 'node:path'
@@ -17,6 +17,10 @@ function createWindow(): void {
       nodeIntegration: false,
       sandbox: true
     }
+  })
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//.test(url)) void shell.openExternal(url)
+    return { action: 'deny' }
   })
   if (process.env['ELECTRON_RENDERER_URL']) {
     void win.loadURL(process.env['ELECTRON_RENDERER_URL'])
