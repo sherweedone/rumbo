@@ -1,0 +1,54 @@
+import {
+  STAGES,
+  addNote,
+  computeMetrics,
+  createLead,
+  getTimeline,
+  listLeads,
+  moveLead,
+  type Db,
+  type NewLead,
+  type Stage
+} from '@rumbo/db'
+import { CHANNELS, type LeadFilter } from '../shared/api'
+
+export type IpcMainLike = {
+  handle: (channel: string, listener: (event: unknown, ...args: any[]) => unknown) => void
+}
+
+function asStage(value: unknown): Stage {
+  if (typeof value === 'string' && (STAGES as readonly string[]).includes(value)) return value as Stage
+  throw new Error(`Etapa no válida: ${String(value)}`)
+}
+
+function asId(value: unknown): number {
+  if (typeof value === 'number' && Number.isInteger(value) && value > 0) return value
+  throw new Error('Id de lead no válido')
+}
+
+function asText(value: unknown): string {
+  if (typeof value === 'string' && value.trim().length > 0) return value.trim()
+  throw new Error('El texto no puede estar vacío')
+}
+
+export function registerIpc(ipc: IpcMainLike, db: Db): void {
+  ipc.handle(CHANNELS.leadsList, (_e, filter?: LeadFilter) =>
+    listLeads(db, {
+      ...(filter?.stage !== undefined && { stage: asStage(filter.stage) }),
+      ...(filter?.query !== undefined && { query: String(filter.query) })
+    })
+  )
+  ipc.handle(CHANNELS.leadsCreate, (_e, input: NewLead) =>
+    createLead(db, {
+      ...input,
+      company: asText(input?.company),
+      title: asText(input?.title),
+      url: asText(input?.url),
+      source: asText(input?.source)
+    })
+  )
+  ipc.handle(CHANNELS.leadsMove, (_e, id: unknown, to: unknown) => moveLead(db, asId(id), asStage(to)))
+  ipc.handle(CHANNELS.leadsAddNote, (_e, id: unknown, text: unknown) => addNote(db, asId(id), asText(text)))
+  ipc.handle(CHANNELS.leadsTimeline, (_e, id: unknown) => getTimeline(db, asId(id)))
+  ipc.handle(CHANNELS.metricsGet, () => computeMetrics(db))
+}

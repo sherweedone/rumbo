@@ -1,4 +1,6 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, ipcMain } from 'electron'
+import { openDb } from '@rumbo/db'
+import { registerIpc } from './ipc'
 import { join } from 'node:path'
 
 function createWindow(): void {
@@ -24,6 +26,7 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
+  registerIpc(ipcMain, openDb(join(app.getPath('userData'), 'rumbo.db')))
   createWindow()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
