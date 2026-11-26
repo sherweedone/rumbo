@@ -1,5 +1,5 @@
 import { STAGES, type Stage } from '@rumbo/db'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './crm.css'
 import { Kanban } from './Kanban'
 import { LeadDrawer } from './LeadDrawer'
@@ -7,7 +7,11 @@ import { LeadTable } from './LeadTable'
 import { NewLeadDialog } from './NewLeadDialog'
 import { useLeads } from './useLeads'
 
-export function CrmPage() {
+export type CrmIntent = { type: 'new-lead' } | { type: 'open-lead'; id: number }
+
+type Props = { intent?: CrmIntent | null; onIntentHandled?: () => void }
+
+export function CrmPage({ intent = null, onIntentHandled }: Props) {
   const { leads, loading, error, create, move } = useLeads()
   const [view, setView] = useState<'tabla' | 'kanban'>('tabla')
   const [query, setQuery] = useState('')
@@ -24,6 +28,17 @@ export function CrmPage() {
     setOpenId(null)
     opener.current?.focus()
   }, [])
+  useEffect(() => {
+    if (!intent) return
+    if (intent.type === 'new-lead') {
+      setCreating(true)
+      onIntentHandled?.()
+    } else if (leads.some((l) => l.id === intent.id)) {
+      open(intent.id)
+      onIntentHandled?.()
+    }
+  }, [intent, leads, open, onIntentHandled])
+
   const openLead = openId === null ? undefined : leads.find((l) => l.id === openId)
 
   const visible = useMemo(() => {

@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
-import { CrmPage } from './crm/CrmPage'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { CrmPage, type CrmIntent } from './crm/CrmPage'
 import { CvPage } from './cv/CvPage'
+import { CommandPalette } from './palette/CommandPalette'
+import { buildCommands } from './palette/commands'
 import { Placeholder } from './Placeholder'
 import { Sidebar } from './Sidebar'
 import { SECTIONS, sectionForKey, type SectionId } from './routes'
@@ -9,10 +11,28 @@ import { useTheme } from './theme'
 export function App() {
   const [active, setActive] = useState<SectionId>('inicio')
   const { theme, toggle } = useTheme()
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [intent, setIntent] = useState<CrmIntent | null>(null)
+
+  const goCrm = useCallback((i: CrmIntent) => {
+    setActive('crm')
+    setIntent(i)
+  }, [])
+  const commands = useMemo(
+    () => buildCommands({ navigate: setActive, toggleTheme: toggle, newLead: () => goCrm({ type: 'new-lead' }) }),
+    [toggle, goCrm]
+  )
+  const openLead = useCallback((id: number) => goCrm({ type: 'open-lead', id }), [goCrm])
+  const clearIntent = useCallback(() => setIntent(null), [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey)) return
+      if (e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setPaletteOpen((o) => !o)
+        return
+      }
       const section = sectionForKey(e.key)
       if (!section) return
       e.preventDefault()
@@ -28,8 +48,9 @@ export function App() {
     <div className="app">
       <Sidebar active={active} onSelect={setActive} theme={theme} onToggleTheme={toggle} />
       <main className="content">
-        {active === 'crm' ? <CrmPage /> : active === 'cvs' ? <CvPage /> : <Placeholder title={section.label} phase={section.phase} />}
+        {active === 'crm' ? <CrmPage intent={intent} onIntentHandled={clearIntent} /> : active === 'cvs' ? <CvPage /> : <Placeholder title={section.label} phase={section.phase} />}
       </main>
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} onOpenLead={openLead} />
     </div>
   )
 }

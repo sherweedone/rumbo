@@ -13,6 +13,7 @@
   "dependencies": {
     "@rumbo/db": "workspace:*",
     "better-sqlite3": "^13.2.0",
+    "cmdk": "^1.1.1",
     "mammoth": "^1.13.0",
     "pdf-parse": "^2.4.5"
   },
