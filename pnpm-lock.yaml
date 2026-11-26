@@ -78,6 +78,28 @@ importers:
         specifier: ^2.1.0
         version: 2.1.9(@types/node@22.20.7)(jsdom@31.0.1(@noble/hashes@1.8.0))
 
+  packages/agents:
+    dependencies:
+      '@rumbo/db':
+        specifier: workspace:*
+        version: link:../db
+      '@rumbo/sources':
+        specifier: workspace:*
+        version: link:../sources
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.7
+      '@vitest/coverage-v8':
+        specifier: ^2.1.0
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.7)(jsdom@31.0.1(@noble/hashes@1.8.0)))
+      typescript:
+        specifier: ^5.6.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@22.20.7)(jsdom@31.0.1(@noble/hashes@1.8.0))
+
   packages/db:
     dependencies:
       better-sqlite3:
