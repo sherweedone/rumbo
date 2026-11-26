@@ -3,14 +3,18 @@ import {
   addNote,
   computeMetrics,
   createLead,
+  getBaseCv,
   getTimeline,
   listLeads,
   moveLead,
+  saveBaseCv,
   type Db,
+  type FactInput,
   type NewLead,
   type Stage
 } from '@rumbo/db'
 import { CHANNELS, type LeadFilter } from '../shared/api'
+import { importCv } from './cvImport'
 
 export type IpcMainLike = {
   handle: (channel: string, listener: (event: unknown, ...args: any[]) => unknown) => void
@@ -31,7 +35,14 @@ function asText(value: unknown): string {
   throw new Error('El texto no puede estar vacío')
 }
 
-export function registerIpc(ipc: IpcMainLike, db: Db): void {
+export type IpcDeps = { pickFile?: () => Promise<string | null> }
+
+function asFacts(value: unknown): FactInput[] {
+  if (!Array.isArray(value)) throw new Error('Los hechos deben ser una lista')
+  return value.map((f) => ({ text: asText((f as FactInput)?.text), enabled: (f as FactInput)?.enabled !== false }))
+}
+
+export function registerIpc(ipc: IpcMainLike, db: Db, deps: IpcDeps = {}): void {
   ipc.handle(CHANNELS.leadsList, (_e, filter?: LeadFilter) =>
     listLeads(db, {
       ...(filter?.stage !== undefined && { stage: asStage(filter.stage) }),
@@ -51,4 +62,11 @@ export function registerIpc(ipc: IpcMainLike, db: Db): void {
   ipc.handle(CHANNELS.leadsAddNote, (_e, id: unknown, text: unknown) => addNote(db, asId(id), asText(text)))
   ipc.handle(CHANNELS.leadsTimeline, (_e, id: unknown) => getTimeline(db, asId(id)))
   ipc.handle(CHANNELS.metricsGet, () => computeMetrics(db))
+  ipc.handle(CHANNELS.cvPick, async () => {
+    const path = await deps.pickFile?.()
+    return path ? importCv(path) : null
+  })
+  ipc.handle(CHANNELS.cvImportPath, (_e, path: unknown) => importCv(asText(path)))
+  ipc.handle(CHANNELS.cvGet, () => getBaseCv(db))
+  ipc.handle(CHANNELS.cvSave, (_e, text: unknown, facts: unknown) => saveBaseCv(db, asText(text), asFacts(facts)))
 }

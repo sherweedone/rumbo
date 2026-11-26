@@ -17,7 +17,11 @@ export function makeLead(over: Partial<Lead> = {}): Lead {
   }
 }
 
-export function installRumbo(leads: Lead[] = [], over: Partial<RumboApi['leads']> = {}) {
+export function installRumbo(
+  leads: Lead[] = [],
+  over: Partial<RumboApi['leads']> = {},
+  cvOver: Partial<RumboApi['cv']> = {}
+) {
   const store = [...leads]
   const events: Record<number, LeadEvent[]> = {}
   const api: RumboApi = {
@@ -42,7 +46,14 @@ export function installRumbo(leads: Lead[] = [], over: Partial<RumboApi['leads']
       timeline: vi.fn(async (id: number) => events[id] ?? []),
       ...over
     },
-    metrics: { get: vi.fn(async () => ({ total: store.length }) as unknown as Metrics) }
+    metrics: { get: vi.fn(async () => ({ total: store.length }) as unknown as Metrics) },
+    cv: {
+      pick: vi.fn(async () => null),
+      importFile: vi.fn(async () => ({ ok: true as const, text: 'texto', facts: [] })),
+      get: vi.fn(async () => undefined),
+      save: vi.fn(async () => ({ id: 1 })),
+      ...cvOver
+    }
   }
   window.rumbo = api
   return api

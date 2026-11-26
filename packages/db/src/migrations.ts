@@ -24,5 +24,17 @@ export const MIGRATIONS: readonly string[] = [
     text TEXT,
     at TEXT NOT NULL
   );
-  CREATE INDEX idx_events_lead ON lead_events(lead_id, at);`
+  CREATE INDEX idx_events_lead ON lead_events(lead_id, at);`,
+  `CREATE TABLE base_cv (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    text TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE TABLE cv_facts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cv_id INTEGER NOT NULL REFERENCES base_cv(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    position INTEGER NOT NULL
+  );`
 ]

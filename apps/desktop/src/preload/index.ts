@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { CHANNELS, type RumboApi } from '../shared/api'
 
 const call = <T>(channel: string, ...args: unknown[]): Promise<T> => ipcRenderer.invoke(channel, ...args)
@@ -11,7 +11,13 @@ const api: RumboApi = {
     addNote: (id, text) => call(CHANNELS.leadsAddNote, id, text),
     timeline: (id) => call(CHANNELS.leadsTimeline, id)
   },
-  metrics: { get: () => call(CHANNELS.metricsGet) }
+  metrics: { get: () => call(CHANNELS.metricsGet) },
+  cv: {
+    pick: () => call(CHANNELS.cvPick),
+    importFile: (file) => call(CHANNELS.cvImportPath, webUtils.getPathForFile(file)),
+    get: () => call(CHANNELS.cvGet),
+    save: (text, facts) => call(CHANNELS.cvSave, text, facts)
+  }
 }
 
 contextBridge.exposeInMainWorld('rumbo', api)

@@ -1,0 +1,7 @@
+Ana Pérez
+Desarrolladora de software
+
+- Lideré un equipo de 5 personas en Acme
+• Construí una API en Node.js para pagos
+• Lideré un equipo de 5 personas en Acme
+Habilidades

@@ -25,3 +25,4 @@ export {
 } from './leads'
 export { moveLead, addNote, getTimeline, type LeadEvent } from './events'
 export { computeMetrics, type Metrics } from './metrics'
+export { saveBaseCv, getBaseCv, type BaseCv, type Fact, type FactInput } from './cv'

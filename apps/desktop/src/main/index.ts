@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { openDb } from '@rumbo/db'
 import { registerIpc } from './ipc'
 import { join } from 'node:path'
@@ -30,7 +30,16 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
-  registerIpc(ipcMain, openDb(join(app.getPath('userData'), 'rumbo.db')))
+  registerIpc(ipcMain, openDb(join(app.getPath('userData'), 'rumbo.db')), {
+    pickFile: async () => {
+      const r = await dialog.showOpenDialog({
+        title: 'Elige tu CV',
+        properties: ['openFile'],
+        filters: [{ name: 'CV', extensions: ['pdf', 'docx', 'txt'] }]
+      })
+      return r.canceled ? null : (r.filePaths[0] ?? null)
+    }
+  })
   createWindow()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

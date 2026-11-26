@@ -1,4 +1,4 @@
-import type { Lead, LeadEvent, Metrics, NewLead, Stage } from '@rumbo/db'
+import type { BaseCv, FactInput, Lead, LeadEvent, Metrics, NewLead, Stage } from '@rumbo/db'
 
 export const CHANNELS = {
   leadsList: 'leads:list',
@@ -6,8 +6,16 @@ export const CHANNELS = {
   leadsMove: 'leads:move',
   leadsAddNote: 'leads:addNote',
   leadsTimeline: 'leads:timeline',
-  metricsGet: 'metrics:get'
+  metricsGet: 'metrics:get',
+  cvPick: 'cv:pick',
+  cvImportPath: 'cv:importPath',
+  cvGet: 'cv:get',
+  cvSave: 'cv:save'
 } as const
+
+export type ImportResult =
+  | { ok: true; text: string; facts: string[] }
+  | { ok: false; code: 'no-text' | 'unsupported' | 'read'; message: string }
 
 export type LeadFilter = { stage?: Stage; query?: string }
 
@@ -20,6 +28,12 @@ export type RumboApi = {
     timeline: (id: number) => Promise<LeadEvent[]>
   }
   metrics: { get: () => Promise<Metrics> }
+  cv: {
+    pick: () => Promise<ImportResult | null>
+    importFile: (file: File) => Promise<ImportResult>
+    get: () => Promise<BaseCv | undefined>
+    save: (text: string, facts: FactInput[]) => Promise<{ id: number }>
+  }
 }
 
 declare global {
