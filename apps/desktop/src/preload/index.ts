@@ -22,7 +22,22 @@ const api: RumboApi = {
     getFilters: () => call(CHANNELS.settingsGetFilters),
     saveFilters: (f) => call(CHANNELS.settingsSaveFilters, f),
     isOnboarded: () => call(CHANNELS.settingsIsOnboarded),
-    completeOnboarding: () => call(CHANNELS.settingsCompleteOnboarding)
+    completeOnboarding: () => call(CHANNELS.settingsCompleteOnboarding),
+    getBoards: () => call(CHANNELS.settingsGetBoards),
+    saveBoards: (b) => call(CHANNELS.settingsSaveBoards, b)
+  },
+  offers: {
+    list: (filter) => call(CHANNELS.offersList, filter),
+    dismiss: (id) => call(CHANNELS.offersDismiss, id),
+    promote: (id) => call(CHANNELS.offersPromote, id)
+  },
+  radar: {
+    run: () => call(CHANNELS.radarRun),
+    onProgress: (callback) => {
+      const listener = (_e: unknown, event: Parameters<typeof callback>[0]) => callback(event)
+      ipcRenderer.on(CHANNELS.radarProgress, listener)
+      return () => ipcRenderer.removeListener(CHANNELS.radarProgress, listener)
+    }
   }
 }
 

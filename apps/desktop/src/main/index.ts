@@ -1,5 +1,9 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
-import { openDb } from '@rumbo/db'
+import { countNewOffers, openDb } from '@rumbo/db'
+import { ALL_SOURCES } from '@rumbo/sources'
+import { badgeText } from './badge'
+import { createRadarService } from './radarService'
+import { CHANNELS } from '../shared/api'
 import { registerIpc } from './ipc'
 import { isInternalUrl } from './navigation'
 import { join } from 'node:path'
@@ -36,7 +40,17 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
-  registerIpc(ipcMain, openDb(join(app.getPath('userData'), 'rumbo.db')), {
+  const db = openDb(join(app.getPath('userData'), 'rumbo.db'))
+  const refreshBadge = () => app.dock?.setBadge(badgeText(countNewOffers(db)))
+  const radar = createRadarService(db, {
+    sources: ALL_SOURCES,
+    emit: (event) => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(CHANNELS.radarProgress, event)),
+    onFinished: refreshBadge
+  })
+  refreshBadge()
+  registerIpc(ipcMain, db, {
+    radar,
+    onOffersChanged: refreshBadge,
     pickFile: async () => {
       const r = await dialog.showOpenDialog({
         title: 'Elige tu CV',

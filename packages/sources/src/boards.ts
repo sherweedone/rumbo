@@ -2,11 +2,7 @@ import type { OfferInput } from '@rumbo/db/shared'
 import { createHttp, type Http } from './http'
 import type { SourceContext } from './types'
 
-export const DEFAULT_BOARDS: Record<'greenhouse' | 'lever' | 'ashby', string[]> = {
-  greenhouse: ['stripe'],
-  lever: ['palantir'],
-  ashby: ['ashby']
-}
+export { DEFAULT_BOARDS } from '@rumbo/db/shared'
 
 // Consulta cada empresa por separado. Un tablero caído no oculta a los demás.
 // Solo falla si todos los tableros fallan, para que Radar lo reporte.

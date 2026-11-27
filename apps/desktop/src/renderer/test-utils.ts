@@ -58,7 +58,18 @@ export function installRumbo(
       getFilters: vi.fn(async () => ({ countries: [], modes: [], languages: [], include: [], exclude: [], blockedCompanies: [], easyApplyOnly: false })),
       saveFilters: vi.fn(async (f) => f),
       isOnboarded: vi.fn(async () => true),
-      completeOnboarding: vi.fn(async () => undefined)
+      completeOnboarding: vi.fn(async () => undefined),
+      getBoards: vi.fn(async () => ({ greenhouse: ['stripe'], lever: ['palantir'], ashby: ['ashby'] })),
+      saveBoards: vi.fn(async (b) => b)
+    },
+    offers: {
+      list: vi.fn(async () => []),
+      dismiss: vi.fn(async (id: number) => ({ id }) as never),
+      promote: vi.fn(async (id: number) => makeLead({ id }))
+    },
+    radar: {
+      run: vi.fn(async () => ({ perSource: {}, inserted: 0 })),
+      onProgress: vi.fn(() => () => {})
     }
   }
   window.rumbo = api

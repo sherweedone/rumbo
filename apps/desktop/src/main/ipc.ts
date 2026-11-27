@@ -2,6 +2,12 @@ import {
   STAGES,
   addNote,
   completeOnboarding,
+  countNewOffers,
+  dismissOffer,
+  getBoards,
+  listOffers,
+  promoteOffer,
+  saveBoards,
   computeMetrics,
   createLead,
   DuplicateLeadError,
@@ -16,11 +22,12 @@ import {
   saveFilters,
   type Db,
   type FactInput,
+  type Boards,
   type Filters,
   type NewLead,
   type Stage
 } from '@rumbo/db'
-import { CHANNELS, type CreateLeadResult, type LeadFilter } from '../shared/api'
+import { CHANNELS, type CreateLeadResult, type LeadFilter, type OfferFilter, type RadarSummary } from '../shared/api'
 import { importCv } from './cvImport'
 
 export type IpcMainLike = {
@@ -42,7 +49,11 @@ function asText(value: unknown): string {
   throw new Error('El texto no puede estar vacío')
 }
 
-export type IpcDeps = { pickFile?: () => Promise<string | null> }
+export type IpcDeps = {
+  pickFile?: () => Promise<string | null>
+  radar?: { run: () => Promise<RadarSummary> }
+  onOffersChanged?: () => void
+}
 
 function asFacts(value: unknown): FactInput[] {
   if (!Array.isArray(value)) throw new Error('Los hechos deben ser una lista')
@@ -87,4 +98,21 @@ export function registerIpc(ipc: IpcMainLike, db: Db, deps: IpcDeps = {}): void 
   ipc.handle(CHANNELS.settingsSaveFilters, (_e, f: Filters) => saveFilters(db, f))
   ipc.handle(CHANNELS.settingsIsOnboarded, () => isOnboarded(db))
   ipc.handle(CHANNELS.settingsCompleteOnboarding, () => completeOnboarding(db))
+  ipc.handle(CHANNELS.settingsGetBoards, () => getBoards(db))
+  ipc.handle(CHANNELS.settingsSaveBoards, (_e, b: Boards) => saveBoards(db, b))
+  ipc.handle(CHANNELS.offersList, (_e, filter?: OfferFilter) => listOffers(db, filter ?? {}))
+  ipc.handle(CHANNELS.offersDismiss, (_e, id: unknown) => {
+    const offer = dismissOffer(db, asId(id))
+    deps.onOffersChanged?.()
+    return offer
+  })
+  ipc.handle(CHANNELS.offersPromote, (_e, id: unknown) => {
+    const lead = promoteOffer(db, asId(id))
+    deps.onOffersChanged?.()
+    return lead
+  })
+  ipc.handle(CHANNELS.radarRun, async () => {
+    if (!deps.radar) throw new Error('La búsqueda no está disponible')
+    return deps.radar.run()
+  })
 }

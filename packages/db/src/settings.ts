@@ -1,5 +1,6 @@
 import type { Db } from './db'
 import type { LeadMode } from './leads'
+import { DEFAULT_BOARDS, type Boards } from './shared'
 
 export type Filters = {
   countries: string[]
@@ -81,4 +82,20 @@ export function isOnboarded(db: Db): boolean {
 
 export function completeOnboarding(db: Db): void {
   writeSetting(db, 'onboarded', '1')
+}
+
+const TOKEN = /^[A-Za-z0-9._-]+$/
+
+export function getBoards(db: Db): Boards {
+  const raw = readSetting(db, 'boards')
+  if (!raw) return { greenhouse: [...DEFAULT_BOARDS.greenhouse], lever: [...DEFAULT_BOARDS.lever], ashby: [...DEFAULT_BOARDS.ashby] }
+  const saved = JSON.parse(raw) as Partial<Boards>
+  return { greenhouse: saved.greenhouse ?? [], lever: saved.lever ?? [], ashby: saved.ashby ?? [] }
+}
+
+export function saveBoards(db: Db, boards: Boards): Boards {
+  const clean = (list: readonly string[]) => cleanList(list).filter((t) => TOKEN.test(t))
+  const next: Boards = { greenhouse: clean(boards.greenhouse ?? []), lever: clean(boards.lever ?? []), ashby: clean(boards.ashby ?? []) }
+  writeSetting(db, 'boards', JSON.stringify(next))
+  return getBoards(db)
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createLead, openDb } from '@rumbo/db'
+import { createLead, openDb, upsertOffers } from '@rumbo/db'
 import { registerIpc } from './ipc'
 
 type Handler = (event: unknown, ...args: unknown[]) => unknown
@@ -111,5 +111,44 @@ describe('registerIpc leads.create result', () => {
     const ipc = fakeIpcMain()
     registerIpc(ipc, openDb(':memory:'))
     expect(ipc.invoke('leads:create', { ...lead, url: 'hola' })).toMatchObject({ ok: false, code: 'invalid' })
+  })
+})
+
+describe('registerIpc offers and radar', () => {
+  const offer = { source: 'a', externalId: '1', url: 'https://a.test/1', company: 'Acme', title: 'Dev', description: 'x' }
+
+  it('offers:list returns stored offers and offers:promote returns the lead and notifies', async () => {
+    const db = openDb(':memory:')
+    upsertOffers(db, [offer])
+    let changed = 0
+    const ipc = fakeIpcMain()
+    registerIpc(ipc, db, { onOffersChanged: () => changed++ })
+    const [o] = ipc.invoke('offers:list', { status: 'new' }) as { id: number }[]
+    const lead = ipc.invoke('offers:promote', o!.id) as { stage: string; company: string }
+    expect(lead).toMatchObject({ stage: 'Descubierta', company: 'Acme' })
+    expect(changed).toBe(1)
+  })
+
+  it('offers:dismiss rejects an unknown id and validates the id type', () => {
+    const ipc = fakeIpcMain()
+    registerIpc(ipc, openDb(':memory:'))
+    expect(() => ipc.invoke('offers:dismiss', 999)).toThrow(/no existe/i)
+    expect(() => ipc.invoke('offers:dismiss', 'x')).toThrow(/id/i)
+  })
+
+  it('radar:run delegates to the radar dependency and fails clearly without one', async () => {
+    const ipc = fakeIpcMain()
+    registerIpc(ipc, openDb(':memory:'), { radar: { run: async () => ({ perSource: {}, inserted: 4 }) } })
+    expect(await ipc.invoke('radar:run')).toEqual({ perSource: {}, inserted: 4 })
+    const bare = fakeIpcMain()
+    registerIpc(bare, openDb(':memory:'))
+    await expect(bare.invoke('radar:run')).rejects.toThrow(/no está disponible/i)
+  })
+
+  it('settings boards roundtrip through ipc', () => {
+    const ipc = fakeIpcMain()
+    registerIpc(ipc, openDb(':memory:'))
+    ipc.invoke('settings:saveBoards', { greenhouse: ['gitlab'], lever: [], ashby: [] })
+    expect((ipc.invoke('settings:getBoards') as { greenhouse: string[] }).greenhouse).toEqual(['gitlab'])
   })
 })

@@ -38,3 +38,9 @@ export type OfferInput = {
   postedAt?: string
   attribution?: string
 }
+
+export type BoardSource = 'greenhouse' | 'lever' | 'ashby'
+export type Boards = Record<BoardSource, string[]>
+
+// Empresas de ejemplo verificadas. El usuario añade las suyas.
+export const DEFAULT_BOARDS: Boards = { greenhouse: ['stripe'], lever: ['palantir'], ashby: ['ashby'] }
