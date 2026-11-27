@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CrmPage, type CrmIntent } from './crm/CrmPage'
+import { OffersPage } from './offers/OffersPage'
 import { CvPage } from './cv/CvPage'
 import { Onboarding } from './onboarding/Onboarding'
 import { CommandPalette } from './palette/CommandPalette'
@@ -72,7 +73,7 @@ export function App() {
     <div className="app">
       <Sidebar active={active} onSelect={setActive} theme={theme} onToggleTheme={toggle} />
       <main className="content">
-        {active === 'crm' ? <CrmPage intent={intent} onIntentHandled={clearIntent} /> : active === 'cvs' ? <CvPage /> : <Placeholder title={section.label} phase={section.phase} onGoCrm={() => setActive('crm')} />}
+        {active === 'crm' ? <CrmPage intent={intent} onIntentHandled={clearIntent} /> : active === 'cvs' ? <CvPage /> : active === 'ofertas' ? <OffersPage /> : <Placeholder title={section.label} phase={section.phase} onGoCrm={() => setActive('crm')} />}
       </main>
       {onboarded === false && <Onboarding onDone={() => setOnboarded(true)} />}
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} onOpenLead={openLead} />

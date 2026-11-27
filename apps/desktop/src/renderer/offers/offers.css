@@ -1,0 +1,24 @@
+.offers-layout { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 16px; align-items: start; }
+.offer-list { display: grid; gap: 6px; max-height: calc(100vh - 200px); overflow: auto; }
+.offer-row { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.offer-row:hover { border-color: var(--accent); }
+.offer-row[aria-selected='true'] { background: var(--accent-soft); border-color: var(--accent); }
+.score { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); font-weight: 650; font-size: 14px; }
+.score-high { background: #dcf3e4; color: #17673a; }
+:root.dark .score-high { background: #173525; color: #7fd6a0; }
+.offer-main { display: grid; min-width: 0; }
+.offer-title, .offer-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.offer-title { font-weight: 600; }
+.offer-sub { color: var(--text-dim); font-size: 13px; }
+.offer-meta { font-size: 12px; color: var(--text-dim); text-align: right; }
+.offer-preview { position: sticky; top: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: grid; gap: 14px; max-height: calc(100vh - 200px); overflow: auto; }
+.preview-head { display: flex; justify-content: space-between; gap: 16px; }
+.preview-title { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+.preview-company { margin: 2px 0 0; color: var(--text-dim); }
+.preview-actions { display: flex; gap: 8px; align-items: flex-start; }
+.preview-facts { margin: 0; color: var(--text-dim); }
+.reasons { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.preview-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.preview-foot { display: flex; gap: 14px; align-items: center; font-size: 13px; }
+.preview-source { margin-left: auto; color: var(--text-dim); }
+.inline-field { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); }
