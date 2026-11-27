@@ -1,5 +1,6 @@
 import type { Filters, OfferInput } from '@rumbo/db/shared'
 import type { SearchQuery } from '@rumbo/sources'
+import { annualAmount } from './salary'
 import { normalize } from './text'
 
 const DAY_MS = 86_400_000
@@ -21,7 +22,7 @@ export function matchesFilters(job: OfferInput, filters: Filters, now: Date = ne
   if (filters.modes.length > 0 && job.mode && !filters.modes.includes(job.mode)) {
     return drop(`Modalidad que no buscas: ${job.mode}`)
   }
-  if (filters.minSalary !== undefined && job.salaryMax !== undefined && job.salaryMax < filters.minSalary) {
+  if (filters.minSalary !== undefined && job.salaryMax !== undefined && annualAmount(job.salaryMax, job.salaryPeriod) < filters.minSalary) {
     return drop('Salario por debajo de tu mínimo')
   }
   const hay = normalize(`${job.title} ${job.description}`)

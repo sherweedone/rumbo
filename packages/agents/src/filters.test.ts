@@ -42,6 +42,12 @@ describe('matchesFilters', () => {
     expect(check({ salaryMin: 500 }, { minSalary: 2000 })).toEqual({ ok: true })
   })
 
+  it('normalizes monthly salaries to a yearly minimum', () => {
+    expect(check({ salaryMax: 1200, salaryPeriod: 'month' }, { minSalary: 40000 })).toMatchObject({ ok: false })
+    expect(check({ salaryMax: 5000, salaryPeriod: 'month' }, { minSalary: 40000 })).toEqual({ ok: true })
+    expect(check({ salaryMax: 51000, salaryPeriod: 'year' }, { minSalary: 40000 })).toEqual({ ok: true })
+  })
+
   it('keeps an offer with no salary', () => {
     expect(check({}, { minSalary: 2000 })).toEqual({ ok: true })
   })

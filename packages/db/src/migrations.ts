@@ -65,5 +65,6 @@ export const MIGRATIONS: readonly string[] = [
     lead_id INTEGER REFERENCES leads(id) ON DELETE SET NULL,
     UNIQUE (source, external_id)
   );
-  CREATE INDEX idx_offers_status ON offers(status, score);`
+  CREATE INDEX idx_offers_status ON offers(status, score);`,
+  `ALTER TABLE offers ADD COLUMN salary_period TEXT;`
 ]

@@ -45,4 +45,18 @@ describe('createHttp', () => {
     const http = createHttp(hang, { minGapMs: 0, timeoutMs: 20 })
     await expect(http.getText('https://slow.test/')).rejects.toThrow(/tiempo de espera/i)
   })
+
+  it('aborts when the server sends headers and then hangs on the body', async () => {
+    const hang = ((_u: string, init: RequestInit) => {
+      const body = new ReadableStream({
+        start(controller) {
+          init.signal?.addEventListener('abort', () => controller.error(new DOMException('x', 'AbortError')))
+        }
+      })
+      return Promise.resolve(new Response(body, { status: 200 }))
+    }) as unknown as typeof fetch
+    const http = createHttp(hang, { minGapMs: 0, timeoutMs: 30 })
+    await expect(http.getJson('https://slow.test/a')).rejects.toThrow(/tiempo de espera/i)
+    await expect(http.getText('https://slow.test/b')).rejects.toThrow(/tiempo de espera/i)
+  })
 })

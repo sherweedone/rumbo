@@ -8,8 +8,8 @@ export type UseOffers = {
   loading: boolean
   error: string | null
   reload: () => Promise<void>
-  promote: (id: number) => Promise<void>
-  dismiss: (id: number) => Promise<void>
+  promote: (id: number) => Promise<boolean>
+  dismiss: (id: number) => Promise<boolean>
 }
 
 export function useOffers(): UseOffers {
@@ -40,13 +40,20 @@ export function useOffers(): UseOffers {
     }
   }, [reload])
 
-  const act = useCallback(async (run: () => Promise<unknown>, id: number) => {
+  // Devuelve true solo si la acción salió bien. Si falla, la oferta se queda en la lista y se muestra el motivo.
+  const act = useCallback(async (run: () => Promise<{ ok: boolean; message?: string }>, id: number): Promise<boolean> => {
     setError(null)
     try {
-      await run()
+      const result = await run()
+      if (!result.ok) {
+        setError(result.message ?? 'No se pudo completar la acción')
+        return false
+      }
       setOffers((prev) => prev.filter((o) => o.id !== id))
+      return true
     } catch (e) {
       setError(message(e))
+      return false
     }
   }, [])
 

@@ -29,6 +29,7 @@ type Row = {
   salary_min: number | null
   salary_max: number | null
   currency: string | null
+  salary_period: 'month' | 'year' | null
   posted_at: string | null
   attribution: string | null
   fetched_at: string
@@ -54,6 +55,7 @@ function rowToOffer(r: Row): Offer {
     ...(r.salary_min !== null && { salaryMin: r.salary_min }),
     ...(r.salary_max !== null && { salaryMax: r.salary_max }),
     ...(r.currency !== null && { currency: r.currency }),
+    ...(r.salary_period !== null && { salaryPeriod: r.salary_period }),
     ...(r.posted_at !== null && { postedAt: r.posted_at }),
     ...(r.attribution !== null && { attribution: r.attribution }),
     fetchedAt: r.fetched_at,
@@ -66,7 +68,7 @@ function rowToOffer(r: Row): Offer {
 
 const fields = (j: OfferInput) => [
   j.url, j.applyUrl ?? null, j.company, j.title, j.description, j.location ?? null, j.country ?? null, j.mode ?? null,
-  j.salaryMin ?? null, j.salaryMax ?? null, j.currency ?? null, j.postedAt ?? null, j.attribution ?? null
+  j.salaryMin ?? null, j.salaryMax ?? null, j.currency ?? null, j.salaryPeriod ?? null, j.postedAt ?? null, j.attribution ?? null
 ]
 
 function getOffer(db: Db, id: number): Offer | undefined {
@@ -91,14 +93,14 @@ export function upsertOffers(db: Db, jobs: OfferInput[], now: Date = new Date())
       if (existing) {
         db.prepare(
           `UPDATE offers SET url = ?, apply_url = ?, company = ?, title = ?, description = ?, location = ?, country = ?, mode = ?,
-           salary_min = ?, salary_max = ?, currency = ?, posted_at = ?, attribution = ? WHERE id = ?`
+           salary_min = ?, salary_max = ?, currency = ?, salary_period = ?, posted_at = ?, attribution = ? WHERE id = ?`
         ).run(...fields(job), existing.id)
         updated++
       } else {
         const info = db
           .prepare(
             `INSERT INTO offers (url, apply_url, company, title, description, location, country, mode, salary_min, salary_max, currency,
-             posted_at, attribution, source, external_id, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+             salary_period, posted_at, attribution, source, external_id, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
           )
           .run(...fields(job), job.source, job.externalId, now.toISOString())
         insertedIds.push(Number(info.lastInsertRowid))
@@ -138,7 +140,8 @@ export function dismissOffer(db: Db, id: number): Offer {
 }
 
 function salaryText(o: Offer): string | undefined {
-  const unit = o.currency ? ` ${o.currency}` : ''
+  const suffix = o.salaryPeriod === 'month' ? '/mes' : o.salaryPeriod === 'year' ? '/año' : ''
+  const unit = `${o.currency ? ` ${o.currency}` : ''}${suffix}`
   if (o.salaryMin !== undefined && o.salaryMax !== undefined) return `${o.salaryMin}–${o.salaryMax}${unit}`
   if (o.salaryMin !== undefined) return `desde ${o.salaryMin}${unit}`
   if (o.salaryMax !== undefined) return `hasta ${o.salaryMax}${unit}`

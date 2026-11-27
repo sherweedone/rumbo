@@ -1,5 +1,5 @@
 import type { Boards } from '@rumbo/db/shared'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useEscapeLayer } from '../useEscape'
 import { SOURCE_LABELS } from './sourceLabels'
 
@@ -12,7 +12,12 @@ const toList = (text: string) => text.split(/[\n,]+/).map((t) => t.trim()).filte
 export function SourcesDialog({ onClose }: Props) {
   const [text, setText] = useState<Record<string, string> | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const panel = useRef<HTMLDivElement>(null)
   useEscapeLayer(onClose)
+
+  useEffect(() => {
+    panel.current?.focus()
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -38,7 +43,7 @@ export function SourcesDialog({ onClose }: Props) {
 
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
-      <div className="modal modal-wide" role="dialog" aria-modal="true" aria-label="Fuentes de ofertas" onMouseDown={(e) => e.stopPropagation()}>
+      <div ref={panel} tabIndex={-1} className="modal modal-wide" role="dialog" aria-modal="true" aria-label="Fuentes de ofertas" onMouseDown={(e) => e.stopPropagation()}>
         <h2>Fuentes de ofertas</h2>
         <ul className="source-list">
           {Object.entries(SOURCE_LABELS).map(([id, label]) => (

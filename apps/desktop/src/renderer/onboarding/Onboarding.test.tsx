@@ -26,7 +26,7 @@ describe('Onboarding', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
     await userEvent.type(screen.getByLabelText('Países'), 'Chile, Perú')
     await userEvent.click(screen.getByLabelText('Remoto'))
-    await userEvent.type(screen.getByLabelText('Salario mínimo'), '2500')
+    await userEvent.type(screen.getByLabelText('Salario mínimo anual (USD)'), '2500')
     await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
     await waitFor(() =>
       expect(api.settings.saveFilters).toHaveBeenCalledWith(

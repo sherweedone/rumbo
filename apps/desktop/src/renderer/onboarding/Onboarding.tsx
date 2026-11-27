@@ -92,7 +92,7 @@ export function Onboarding({ onDone }: Props) {
               <label className="drawer-field">Idiomas<input className="input" value={languages} onChange={(e) => setLanguages(e.target.value)} placeholder="es, en" /></label>
               <label className="drawer-field">Palabras a incluir<input className="input" value={include} onChange={(e) => setInclude(e.target.value)} placeholder="react, node" /></label>
               <label className="drawer-field">Palabras a excluir<input className="input" value={exclude} onChange={(e) => setExclude(e.target.value)} placeholder="php" /></label>
-              <label className="drawer-field">Salario mínimo<input className="input" type="number" min="0" value={minSalary} onChange={(e) => setMinSalary(e.target.value)} /></label>
+              <label className="drawer-field">Salario mínimo anual (USD)<input className="input" type="number" min="0" value={minSalary} onChange={(e) => setMinSalary(e.target.value)} /></label>
             </div>
             <fieldset className="modes">
               <legend>Modalidad</legend>

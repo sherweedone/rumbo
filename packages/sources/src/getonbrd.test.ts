@@ -77,4 +77,15 @@ describe('getonbrd', () => {
     expect(c.calls).toHaveLength(1)
     expect(c.calls[0]).not.toContain('query=')
   })
+
+  it('skips a malformed item and keeps the rest', async () => {
+    const broken = { ...onePage, data: [{ id: 'sin-atributos' }, { id: 'sin-titulo', attributes: {} }, ...onePage.data] }
+    const jobs = await getonbrd.fetchJobs({ keywords: ['x'], countries: [] }, ctx(() => json(broken)))
+    expect(jobs).toHaveLength(2)
+  })
+
+  it('sets the salary period to month', async () => {
+    const [first] = await getonbrd.fetchJobs({ keywords: ['x'], countries: [] }, ctx(() => json(onePage)))
+    expect(first!.salaryPeriod).toBe('month')
+  })
 })

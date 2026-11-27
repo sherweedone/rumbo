@@ -32,6 +32,9 @@ export type CreateLeadResult =
   | { ok: true; lead: Lead }
   | { ok: false; code: 'duplicate' | 'invalid'; message: string }
 
+export type PromoteResult = { ok: true; lead: Lead } | { ok: false; message: string }
+export type ActionResult = { ok: true } | { ok: false; message: string }
+
 export type OfferFilter = { status?: OfferStatus; minScore?: number; query?: string; source?: string }
 export type RadarEvent = { source: string; state: 'start' | 'done' | 'error'; found?: number; kept?: number; error?: string }
 export type RadarSummary = { perSource: Record<string, { found: number; kept: number; error?: string }>; inserted: number }
@@ -63,8 +66,8 @@ export type RumboApi = {
   }
   offers: {
     list: (filter?: OfferFilter) => Promise<Offer[]>
-    dismiss: (id: number) => Promise<Offer>
-    promote: (id: number) => Promise<Lead>
+    dismiss: (id: number) => Promise<ActionResult>
+    promote: (id: number) => Promise<PromoteResult>
   }
   radar: {
     run: () => Promise<RadarSummary>

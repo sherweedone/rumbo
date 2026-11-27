@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import './offers.css'
 import { OfferList } from './OfferList'
 import { OfferPreview } from './OfferPreview'
+import { hasOpenLayer } from '../useEscape'
 import { RadarBar } from './RadarBar'
 import { SourcesDialog } from './SourcesDialog'
 import { useRadar } from './useRadar'
@@ -43,17 +44,18 @@ export function OffersPage() {
   )
 
   const advanceAfter = useCallback(
-    (id: number, run: (id: number) => Promise<void>) => {
+    (id: number, run: (id: number) => Promise<boolean>) => {
       const index = visible.findIndex((o) => o.id === id)
       const next = visible[index + 1] ?? visible[index - 1]
-      void run(id).then(() => setSelectedId(next?.id ?? null))
+      void run(id).then((ok) => ok && setSelectedId(next?.id ?? null))
     },
     [visible]
   )
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return
+      // Una tecla mantenida (repeat) o un diálogo abierto no deben descartar ofertas por accidente.
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || hasOpenLayer()) return
       const key = e.key.toLowerCase()
       if (key === 'j') move(1)
       else if (key === 'k') move(-1)

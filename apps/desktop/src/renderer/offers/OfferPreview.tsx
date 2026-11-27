@@ -4,7 +4,8 @@ import { sourceLabel } from './sourceLabels'
 type Props = { offer: Offer; onPromote: () => void; onDismiss: () => void }
 
 function salary(o: Offer): string | null {
-  const unit = o.currency ? ` ${o.currency}` : ''
+  const suffix = o.salaryPeriod === 'month' ? '/mes' : o.salaryPeriod === 'year' ? '/año' : ''
+  const unit = `${o.currency ? ` ${o.currency}` : ''}${suffix}`
   if (o.salaryMin !== undefined && o.salaryMax !== undefined) return `${o.salaryMin}–${o.salaryMax}${unit}`
   if (o.salaryMin !== undefined) return `desde ${o.salaryMin}${unit}`
   if (o.salaryMax !== undefined) return `hasta ${o.salaryMax}${unit}`

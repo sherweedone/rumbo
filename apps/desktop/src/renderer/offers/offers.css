@@ -31,3 +31,4 @@
 .radar-done { background: var(--accent-soft) !important; }
 .modal-wide { width: 520px; max-height: 88vh; overflow: auto; }
 .source-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.modal:focus { outline: none; }

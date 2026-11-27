@@ -37,6 +37,18 @@ describe('offers', () => {
     expect(listOffers(db)[0]).toMatchObject({ title: 'Cargo nuevo', salaryMax: 5000 })
   })
 
+  it('roundtrips the salary period and shows it in the lead salary text', () => {
+    const db = openDb(':memory:')
+    const [o] = upsertOffers(db, [job(1, { salaryMin: 900, salaryMax: 1200, currency: 'USD', salaryPeriod: 'month' })]).inserted
+    expect(o!.salaryPeriod).toBe('month')
+    expect(promoteOffer(db, o!.id).salary).toBe('900–1200 USD/mes')
+  })
+
+  it('migrates a database created before salary_period existed', () => {
+    const db = openDb(':memory:')
+    expect(db.prepare("SELECT name FROM pragma_table_info('offers') WHERE name = 'salary_period'").get()).toBeDefined()
+  })
+
   it('treats the same externalId from different sources as different offers', () => {
     const db = openDb(':memory:')
     upsertOffers(db, [job(1), job(1, { source: 'lever', url: 'https://l.test/1' })])

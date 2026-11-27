@@ -54,6 +54,15 @@ describe('scoreOffer', () => {
     expect(boosted.reasons.join(' ')).toMatch(/modalidad/i)
   })
 
+  it('compares monthly and yearly salaries on the same yearly scale', () => {
+    const f = profile({ minSalary: 40000 })
+    const monthlyEnough = scoreOffer(offer({ salaryMax: 5000, salaryPeriod: 'month' }), f, NOW)
+    const yearlyEnough = scoreOffer(offer({ salaryMax: 60000, salaryPeriod: 'year' }), f, NOW)
+    const monthlyTooLow = scoreOffer(offer({ salaryMax: 1200, salaryPeriod: 'month' }), f, NOW)
+    expect(monthlyEnough.score).toBe(yearlyEnough.score)
+    expect(monthlyTooLow.score).toBeLessThan(monthlyEnough.score)
+  })
+
   it('no facts gives a score driven only by filters and does not throw', () => {
     const r = scoreOffer(offer({ mode: 'remoto' }), profile({ modes: ['remoto'] }, []), NOW)
     expect(r.score).toBeGreaterThan(0)

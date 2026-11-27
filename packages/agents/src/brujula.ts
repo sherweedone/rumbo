@@ -1,5 +1,6 @@
 import type { Filters, OfferInput } from '@rumbo/db/shared'
 import { STOPWORDS } from './stopwords'
+import { annualAmount } from './salary'
 import { normalize } from './text'
 
 export type Profile = { facts: string[]; filters: Filters }
@@ -58,7 +59,7 @@ export function scoreOffer(offer: OfferInput, profile: Profile, now: Date = new 
     reasons.push('No publica salario')
   } else if (filters.minSalary === undefined) {
     score += UNKNOWN_SALARY_POINTS
-  } else if ((offer.salaryMax ?? offer.salaryMin ?? 0) >= filters.minSalary) {
+  } else if (annualAmount(offer.salaryMax ?? offer.salaryMin ?? 0, offer.salaryPeriod) >= filters.minSalary) {
     score += SALARY_POINTS
     reasons.push('El salario cubre tu mínimo')
   }

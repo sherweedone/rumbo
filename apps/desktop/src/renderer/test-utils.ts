@@ -64,8 +64,8 @@ export function installRumbo(
     },
     offers: {
       list: vi.fn(async () => []),
-      dismiss: vi.fn(async (id: number) => ({ id }) as never),
-      promote: vi.fn(async (id: number) => makeLead({ id }))
+      dismiss: vi.fn(async () => ({ ok: true as const })),
+      promote: vi.fn(async (id: number) => ({ ok: true as const, lead: makeLead({ id }) }))
     },
     radar: {
       run: vi.fn(async () => ({ perSource: {}, inserted: 0 })),

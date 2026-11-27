@@ -4,6 +4,9 @@ import { useEffect, useRef } from 'react'
 // atendió (la paleta), `defaultPrevented` lo avisa y no hacemos nada.
 const layers: symbol[] = []
 
+// Hay un diálogo o panel abierto. Los atajos de teclado de las páginas deben quedarse quietos.
+export const hasOpenLayer = (): boolean => layers.length > 0
+
 export function useEscapeLayer(onEscape: () => void): void {
   const handler = useRef(onEscape)
   handler.current = onEscape

@@ -2,6 +2,7 @@ import type { OfferInput } from '@rumbo/db/shared'
 import { htmlToText } from './html'
 import { createHttp } from './http'
 import type { JobSource } from './types'
+import { expectList, mapValid } from './validate'
 
 const BASE = 'https://www.getonbrd.com/api/v0/search/jobs'
 const PER_PAGE = 50
@@ -30,8 +31,9 @@ function modeOf(a: Attributes): OfferInput['mode'] {
   return undefined
 }
 
-function toOffer(job: Job): OfferInput {
+function toOffer(job: Job): OfferInput | null {
   const a = job.attributes
+  if (!job.id || !a?.title) return null
   const country = a.countries?.find((c) => c.toLowerCase() !== 'remote')
   const description = [a.description, a.functions, a.desirable]
     .filter((part): part is string => Boolean(part))
@@ -49,7 +51,7 @@ function toOffer(job: Job): OfferInput {
     ...(modeOf(a) && { mode: modeOf(a) }),
     ...(typeof a.min_salary === 'number' && { salaryMin: a.min_salary }),
     ...(typeof a.max_salary === 'number' && { salaryMax: a.max_salary }),
-    ...(typeof a.min_salary === 'number' || typeof a.max_salary === 'number' ? { currency: 'USD' } : {}),
+    ...(typeof a.min_salary === 'number' || typeof a.max_salary === 'number' ? { currency: 'USD', salaryPeriod: 'month' as const } : {}),
     ...(typeof a.published_at === 'number' && { postedAt: new Date(a.published_at * 1000).toISOString() })
   }
 }
@@ -68,8 +70,9 @@ export const getonbrd: JobSource = {
         if (keyword) params.set('query', keyword)
         params.append('expand[]', 'company')
         const body = await http.getJson<Page>(`${BASE}?${params.toString()}`)
-        for (const job of body.data ?? []) if (!seen.has(job.id)) seen.set(job.id, toOffer(job))
-        if ((body.data ?? []).length === 0 || page >= (body.meta?.total_pages ?? 1)) break
+        const rows = expectList<Job>(body.data ?? [], 'GetOnBrd')
+        for (const offer of mapValid(rows, toOffer)) if (!seen.has(offer.externalId)) seen.set(offer.externalId, offer)
+        if (rows.length === 0 || page >= (body.meta?.total_pages ?? 1)) break
       }
     }
     return [...seen.values()]

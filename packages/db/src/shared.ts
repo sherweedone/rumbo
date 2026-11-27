@@ -35,6 +35,7 @@ export type OfferInput = {
   salaryMin?: number
   salaryMax?: number
   currency?: string
+  salaryPeriod?: 'month' | 'year'
   postedAt?: string
   attribution?: string
 }

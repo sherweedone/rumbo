@@ -2,6 +2,7 @@ import type { OfferInput } from '@rumbo/db/shared'
 import { fetchBoards } from './boards'
 import { matchesKeywords } from './keywords'
 import type { JobSource } from './types'
+import { expectList, mapValid } from './validate'
 
 type Posting = {
   id: string
@@ -17,7 +18,8 @@ type Posting = {
 
 const MODES: Record<string, OfferInput['mode']> = { remote: 'remoto', hybrid: 'hibrido', 'on-site': 'presencial' }
 
-function toOffer(p: Posting, token: string): OfferInput {
+function toOffer(p: Posting, token: string): OfferInput | null {
+  if (!p.id || !p.text || !p.hostedUrl) return null
   const mode = p.workplaceType ? MODES[p.workplaceType] : undefined
   return {
     source: 'lever',
@@ -40,8 +42,8 @@ export const lever: JobSource = {
   needsBoards: true,
   async fetchJobs(query, ctx) {
     const offers = await fetchBoards(ctx, async (token, http) => {
-      const rows = await http.getJson<Posting[]>(`https://api.lever.co/v0/postings/${encodeURIComponent(token)}?mode=json`)
-      return rows.map((p) => toOffer(p, token))
+      const body = await http.getJson<unknown>(`https://api.lever.co/v0/postings/${encodeURIComponent(token)}?mode=json`)
+      return mapValid(expectList<Posting>(body, 'Lever'), (p) => toOffer(p, token))
     })
     return offers.filter((o) => matchesKeywords(`${o.title} ${o.description}`, query.keywords))
   }

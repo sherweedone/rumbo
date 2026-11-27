@@ -3,6 +3,7 @@ import { fetchBoards } from './boards'
 import { htmlToText } from './html'
 import { matchesKeywords } from './keywords'
 import type { JobSource } from './types'
+import { expectList, mapValid } from './validate'
 
 type Job = {
   id: number | string
@@ -15,7 +16,8 @@ type Job = {
   content?: string
 }
 
-function toOffer(job: Job, token: string): OfferInput {
+function toOffer(job: Job, token: string): OfferInput | null {
+  if (job.id == null || !job.title || !job.absolute_url) return null
   const location = job.location?.name
   const postedAt = job.first_published ?? job.updated_at
   return {
@@ -38,7 +40,7 @@ export const greenhouse: JobSource = {
   async fetchJobs(query, ctx) {
     const offers = await fetchBoards(ctx, async (token, http) => {
       const body = await http.getJson<{ jobs?: Job[] }>(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(token)}/jobs?content=true`)
-      return (body.jobs ?? []).map((j) => toOffer(j, token))
+      return mapValid(expectList<Job>(body.jobs ?? [], 'Greenhouse'), (j) => toOffer(j, token))
     })
     return offers.filter((o) => matchesKeywords(`${o.title} ${o.description}`, query.keywords))
   }

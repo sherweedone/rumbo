@@ -27,7 +27,7 @@ import {
   type NewLead,
   type Stage
 } from '@rumbo/db'
-import { CHANNELS, type CreateLeadResult, type LeadFilter, type OfferFilter, type RadarSummary } from '../shared/api'
+import { CHANNELS, type ActionResult, type CreateLeadResult, type PromoteResult, type LeadFilter, type OfferFilter, type RadarSummary } from '../shared/api'
 import { importCv } from './cvImport'
 
 export type IpcMainLike = {
@@ -101,15 +101,24 @@ export function registerIpc(ipc: IpcMainLike, db: Db, deps: IpcDeps = {}): void 
   ipc.handle(CHANNELS.settingsGetBoards, () => getBoards(db))
   ipc.handle(CHANNELS.settingsSaveBoards, (_e, b: Boards) => saveBoards(db, b))
   ipc.handle(CHANNELS.offersList, (_e, filter?: OfferFilter) => listOffers(db, filter ?? {}))
-  ipc.handle(CHANNELS.offersDismiss, (_e, id: unknown) => {
-    const offer = dismissOffer(db, asId(id))
-    deps.onOffersChanged?.()
-    return offer
+  // Los errores se devuelven como resultado: Electron envuelve las excepciones con texto técnico ilegible.
+  ipc.handle(CHANNELS.offersDismiss, (_e, id: unknown): ActionResult => {
+    try {
+      dismissOffer(db, asId(id))
+      deps.onOffersChanged?.()
+      return { ok: true }
+    } catch (e) {
+      return { ok: false, message: e instanceof Error ? e.message : String(e) }
+    }
   })
-  ipc.handle(CHANNELS.offersPromote, (_e, id: unknown) => {
-    const lead = promoteOffer(db, asId(id))
-    deps.onOffersChanged?.()
-    return lead
+  ipc.handle(CHANNELS.offersPromote, (_e, id: unknown): PromoteResult => {
+    try {
+      const lead = promoteOffer(db, asId(id))
+      deps.onOffersChanged?.()
+      return { ok: true, lead }
+    } catch (e) {
+      return { ok: false, message: e instanceof Error ? e.message : String(e) }
+    }
   })
   ipc.handle(CHANNELS.radarRun, async () => {
     if (!deps.radar) throw new Error('La búsqueda no está disponible')

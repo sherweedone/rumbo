@@ -56,4 +56,13 @@ describe('greenhouse', () => {
     expect(hit.length).toBeGreaterThan(0)
     expect(await greenhouse.fetchJobs({ keywords: ['zzzz-no-match'], countries: [] }, boardCtx(fixture, ['good']))).toEqual([])
   })
+
+  it('drops a job without title or url and keeps the rest', async () => {
+    const body = { jobs: [{ id: 1 }, { id: 2, title: 'Sin url' }, fixture.jobs[0]] }
+    expect(await greenhouse.fetchJobs(q, boardCtx(body, ['good']))).toHaveLength(1)
+  })
+
+  it('throws a Spanish error when jobs is not a list', async () => {
+    await expect(greenhouse.fetchJobs(q, boardCtx({ jobs: { error: 'x' } }, ['good']))).rejects.toThrow(/respuesta inesperada/i)
+  })
 })

@@ -2,6 +2,7 @@ import { getBaseCv, getFilters, setOfferScore, upsertOffers, type Db } from '@ru
 import type { JobSource } from '@rumbo/sources'
 import { scoreOffer, type Profile } from './brujula'
 import { matchesFilters, toSearchQuery } from './filters'
+import { isUsableOffer } from './validate'
 
 export type RadarEvent = { source: string; state: 'start' | 'done' | 'error'; found?: number; kept?: number; error?: string }
 
@@ -36,7 +37,7 @@ export async function runRadar(db: Db, opts: RadarOptions): Promise<RadarSummary
       opts.onProgress?.({ source: source.id, state: 'start' })
       try {
         const jobs = await source.fetchJobs(query, { fetch: fetchImpl, boards: opts.boards[source.id] ?? [], now })
-        const kept = jobs.filter((job) => matchesFilters(job, filters, now).ok)
+        const kept = jobs.filter((job) => isUsableOffer(job) && matchesFilters(job, filters, now).ok)
         const { inserted: fresh } = upsertOffers(db, kept, now)
         for (const offer of fresh) {
           const { score, reasons } = scoreOffer(offer, profile, now)

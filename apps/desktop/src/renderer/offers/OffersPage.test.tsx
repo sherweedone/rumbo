@@ -19,11 +19,11 @@ function setup(offers: Offer[]) {
   api.offers.list = vi.fn(async () => [...current]) as typeof api.offers.list
   api.offers.promote = vi.fn(async (id: number) => {
     current = current.filter((o) => o.id !== id)
-    return { id, company: 'x' } as never
+    return { ok: true as const, lead: { id, company: 'x' } as never }
   })
   api.offers.dismiss = vi.fn(async (id: number) => {
     current = current.filter((o) => o.id !== id)
-    return { id } as never
+    return { ok: true as const }
   })
   return api
 }
@@ -137,5 +137,53 @@ describe('OffersPage', () => {
     render(<OffersPage />)
     await rows()
     expect(listbox().getByText('Cargo 1')).toBeInTheDocument()
+  })
+
+  it('shows a readable error and keeps the offer when preparing fails', async () => {
+    const api = setup([offer(1)])
+    api.offers.promote = vi.fn(async () => ({ ok: false as const, message: 'El enlace no es una URL válida.' }))
+    render(<OffersPage />)
+    await userEvent.click((await rows())[0]!)
+    await userEvent.click(screen.getByRole('button', { name: 'Preparar' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('El enlace no es una URL válida.')
+    expect(listbox().getByText('Cargo 1')).toBeInTheDocument()
+  })
+
+  it('shortcuts do nothing while the sources dialog is open', async () => {
+    const api = setup([offer(1)])
+    render(<OffersPage />)
+    await rows()
+    await userEvent.click(screen.getByRole('button', { name: 'Fuentes' }))
+    await screen.findByRole('dialog', { name: 'Fuentes de ofertas' })
+    fireEvent.keyDown(window, { key: 'x' })
+    fireEvent.keyDown(window, { key: 'p' })
+    expect(api.offers.dismiss).not.toHaveBeenCalled()
+    expect(api.offers.promote).not.toHaveBeenCalled()
+  })
+
+  it('a held key (repeat) does not dismiss offers in a chain', async () => {
+    const api = setup([offer(1), offer(2), offer(3)])
+    render(<OffersPage />)
+    await rows()
+    fireEvent.keyDown(window, { key: 'x', repeat: true })
+    fireEvent.keyDown(window, { key: 'x', repeat: true })
+    expect(api.offers.dismiss).not.toHaveBeenCalled()
+  })
+
+  it('does not advance the selection when the action fails', async () => {
+    const api = setup([offer(1), offer(2)])
+    api.offers.dismiss = vi.fn(async () => ({ ok: false as const, message: 'falló' }))
+    render(<OffersPage />)
+    await rows()
+    fireEvent.keyDown(window, { key: 'x' })
+    await screen.findByRole('alert')
+    expect(screen.getByRole('region', { name: /vista previa/i })).toHaveTextContent('Cargo 1')
+  })
+
+  it('shows the salary period in the preview', async () => {
+    setup([offer(1, { salaryMin: 900, salaryMax: 1200, currency: 'USD', salaryPeriod: 'month' })])
+    render(<OffersPage />)
+    await userEvent.click((await rows())[0]!)
+    expect(screen.getByRole('region', { name: /vista previa/i })).toHaveTextContent('900–1200 USD/mes')
   })
 })

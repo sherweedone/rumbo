@@ -44,4 +44,12 @@ describe('lever', () => {
     expect(await lever.fetchJobs({ keywords: ['zzzz-no-match'], countries: [] }, boardCtx(fixture, ['good']))).toEqual([])
     expect((await lever.fetchJobs({ keywords: [fixture[0].text.split(' ')[0]], countries: [] }, boardCtx(fixture, ['good']))).length).toBeGreaterThan(0)
   })
+
+  it('throws a Spanish error on an object body such as a rate limit message', async () => {
+    await expect(lever.fetchJobs(q, boardCtx({ ok: false, error: 'rate limited' }, ['good']))).rejects.toThrow(/respuesta inesperada/i)
+  })
+
+  it('drops postings without id, title or url and keeps the rest', async () => {
+    expect(await lever.fetchJobs(q, boardCtx([{ text: 'x' }, { id: 'a', hostedUrl: 'https://l.test/a' }, fixture[0]], ['good']))).toHaveLength(1)
+  })
 })

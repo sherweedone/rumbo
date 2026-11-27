@@ -87,4 +87,11 @@ describe('runRadar', () => {
     await runRadar(db, opts([fake('a', [job('a', 1)])]))
     expect(listOffers(db)).toHaveLength(1)
   })
+
+  it('drops unusable offers (empty title, bad url) without losing the good ones', async () => {
+    const db = openDb(':memory:')
+    const summary = await runRadar(db, opts([fake('a', [job('a', 1), job('a', 2, { title: '' }), job('a', 3, { url: 'javascript:alert(1)' })])]))
+    expect(summary.perSource['a']).toMatchObject({ found: 3, kept: 1 })
+    expect(listOffers(db)).toHaveLength(1)
+  })
 })

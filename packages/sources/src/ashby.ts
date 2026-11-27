@@ -2,6 +2,7 @@ import type { OfferInput } from '@rumbo/db/shared'
 import { fetchBoards } from './boards'
 import { matchesKeywords } from './keywords'
 import type { JobSource } from './types'
+import { expectList, mapValid } from './validate'
 
 type Job = {
   id: string
@@ -18,7 +19,8 @@ type Job = {
 
 const MODES: Record<string, OfferInput['mode']> = { Remote: 'remoto', Hybrid: 'hibrido', OnSite: 'presencial' }
 
-function toOffer(j: Job, token: string): OfferInput {
+function toOffer(j: Job, token: string): OfferInput | null {
+  if (!j.id || !j.title || !j.jobUrl) return null
   const mode = (j.workplaceType ? MODES[j.workplaceType] : undefined) ?? (j.isRemote ? 'remoto' : undefined)
   return {
     source: 'ashby',
@@ -43,7 +45,10 @@ export const ashby: JobSource = {
       const body = await http.getJson<{ jobs?: Job[] }>(
         `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(token)}?includeCompensation=true`
       )
-      return (body.jobs ?? []).filter((j) => j.isListed !== false).map((j) => toOffer(j, token))
+      return mapValid(
+        expectList<Job>(body.jobs ?? [], 'Ashby').filter((j) => j.isListed !== false),
+        (j) => toOffer(j, token)
+      )
     })
     return offers.filter((o) => matchesKeywords(`${o.title} ${o.description}`, query.keywords))
   }

@@ -124,16 +124,18 @@ describe('registerIpc offers and radar', () => {
     const ipc = fakeIpcMain()
     registerIpc(ipc, db, { onOffersChanged: () => changed++ })
     const [o] = ipc.invoke('offers:list', { status: 'new' }) as { id: number }[]
-    const lead = ipc.invoke('offers:promote', o!.id) as { stage: string; company: string }
-    expect(lead).toMatchObject({ stage: 'Descubierta', company: 'Acme' })
+    const result = ipc.invoke('offers:promote', o!.id) as { ok: boolean; lead: { stage: string; company: string } }
+    expect(result.ok).toBe(true)
+    expect(result.lead).toMatchObject({ stage: 'Descubierta', company: 'Acme' })
     expect(changed).toBe(1)
   })
 
   it('offers:dismiss rejects an unknown id and validates the id type', () => {
     const ipc = fakeIpcMain()
     registerIpc(ipc, openDb(':memory:'))
-    expect(() => ipc.invoke('offers:dismiss', 999)).toThrow(/no existe/i)
-    expect(() => ipc.invoke('offers:dismiss', 'x')).toThrow(/id/i)
+    expect(ipc.invoke('offers:dismiss', 999)).toEqual({ ok: false, message: expect.stringMatching(/no existe/i) })
+    expect(ipc.invoke('offers:dismiss', 'x')).toEqual({ ok: false, message: expect.stringMatching(/id/i) })
+    expect(ipc.invoke('offers:promote', 999)).toEqual({ ok: false, message: expect.stringMatching(/no existe/i) })
   })
 
   it('radar:run delegates to the radar dependency and fails clearly without one', async () => {

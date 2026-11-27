@@ -63,4 +63,13 @@ describe('remoteok', () => {
   it('returns [] when only the legal notice comes back', async () => {
     expect(await remoteok.fetchJobs({ keywords: [], countries: [] }, ctx([fixture[0]]))).toEqual([])
   })
+
+  it('sets the salary period to year', async () => {
+    const [mapped] = await remoteok.fetchJobs({ keywords: [], countries: [] }, ctx([fixture[0], { ...fixture[1]!, salary_min: 51000, salary_max: 70000 }]))
+    expect(mapped!.salaryPeriod).toBe('year')
+  })
+
+  it('throws a Spanish error when the api answers with an object instead of a list', async () => {
+    await expect(remoteok.fetchJobs({ keywords: [], countries: [] }, ctx({ error: 'rate limit' }))).rejects.toThrow(/respuesta inesperada/i)
+  })
 })

@@ -17,7 +17,7 @@ export function createHttp(fetchImpl: typeof fetch, opts: { minGapMs?: number; t
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
   }
 
-  async function request(url: string): Promise<Response> {
+  async function request<T>(url: string, read: (res: Response) => Promise<T>): Promise<T> {
     const host = new URL(url).host
     await throttle(host)
     const controller = new AbortController()
@@ -25,7 +25,8 @@ export function createHttp(fetchImpl: typeof fetch, opts: { minGapMs?: number; t
     try {
       const res = await fetchImpl(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'application/json, text/xml, */*' }, signal: controller.signal })
       if (!res.ok) throw new Error(`Error ${res.status} al consultar ${host}`)
-      return res
+      // El cuerpo se lee con el temporizador activo: un servidor que se cuelga a media respuesta también se corta.
+      return await read(res)
     } catch (e) {
       if (e instanceof Error && e.name === 'AbortError') throw new Error(`Tiempo de espera agotado al consultar ${host}`)
       throw e
@@ -35,16 +36,18 @@ export function createHttp(fetchImpl: typeof fetch, opts: { minGapMs?: number; t
   }
 
   return {
-    async getJson<T>(url: string): Promise<T> {
-      const res = await request(url)
-      try {
-        return (await res.json()) as T
-      } catch {
-        throw new Error(`Respuesta no válida de ${new URL(url).host}`)
-      }
+    getJson<T>(url: string): Promise<T> {
+      return request(url, async (res) => {
+        try {
+          return (await res.json()) as T
+        } catch (e) {
+          if (e instanceof Error && e.name === 'AbortError') throw e
+          throw new Error(`Respuesta no válida de ${new URL(url).host}`)
+        }
+      })
     },
-    async getText(url: string): Promise<string> {
-      return (await request(url)).text()
+    getText(url: string): Promise<string> {
+      return request(url, (res) => res.text())
     }
   }
 }
