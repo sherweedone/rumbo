@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import './offers.css'
 import { OfferList } from './OfferList'
 import { OfferPreview } from './OfferPreview'
+import { RadarBar } from './RadarBar'
+import { SourcesDialog } from './SourcesDialog'
+import { useRadar } from './useRadar'
 import { sourceLabel } from './sourceLabels'
 import { useOffers } from './useOffers'
 
@@ -14,7 +17,8 @@ export function OffersPage() {
   const [source, setSource] = useState('')
   const [minScore, setMinScore] = useState(0)
   const [selectedId, setSelectedId] = useState<number | null>(null)
-  const [searchError, setSearchError] = useState<string | null>(null)
+  const [showSources, setShowSources] = useState(false)
+  const radar = useRadar(reload)
 
   const sources = useMemo(() => [...new Set(offers.map((o) => o.source))], [offers])
   const visible = useMemo(() => {
@@ -28,16 +32,6 @@ export function OffersPage() {
   }, [offers, query, source, minScore])
 
   const selected = visible.find((o) => o.id === selectedId) ?? visible[0] ?? null
-
-  const search = useCallback(async () => {
-    setSearchError(null)
-    try {
-      await window.rumbo.radar.run()
-      await reload()
-    } catch (e) {
-      setSearchError(e instanceof Error ? e.message : String(e))
-    }
-  }, [reload])
 
   const move = useCallback(
     (delta: number) => {
@@ -74,8 +68,8 @@ export function OffersPage() {
     <section className="page offers-page">
       <header className="page-head">
         <h1 className="page-title">Ofertas</h1>
-        <button type="button" className="btn btn-primary" onClick={search}>Buscar ofertas</button>
       </header>
+      <RadarBar radar={radar} onOpenSources={() => setShowSources(true)} />
       <div className="toolbar">
         <input type="search" className="input" aria-label="Buscar" placeholder="Buscar cargo o empresa" value={query} onChange={(e) => setQuery(e.target.value)} />
         <label className="inline-field">
@@ -93,12 +87,12 @@ export function OffersPage() {
           <output>{minScore}</output>
         </label>
       </div>
-      {(error || searchError) && <p role="alert" className="form-error">{error ?? searchError}</p>}
+      {(error || radar.error) && <p role="alert" className="form-error">{error ?? radar.error}</p>}
       {!loading && offers.length === 0 ? (
         <div className="empty">
           <p className="empty-title">Aún no hay ofertas</p>
           <p className="empty-text">Radar busca en seis sitios con tus filtros y Brújula puntúa cada oferta contra tu CV.</p>
-          <button type="button" className="btn btn-primary" onClick={search}>Buscar ofertas</button>
+          <button type="button" className="btn btn-primary" disabled={radar.running} onClick={() => void radar.run()}>Buscar ofertas</button>
         </div>
       ) : visible.length === 0 && !loading ? (
         <div className="empty"><p className="empty-title">Ninguna oferta coincide con estos filtros</p></div>
@@ -114,6 +108,7 @@ export function OffersPage() {
           )}
         </div>
       )}
+      {showSources && <SourcesDialog onClose={() => setShowSources(false)} />}
     </section>
   )
 }

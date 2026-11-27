@@ -22,3 +22,12 @@
 .preview-foot { display: flex; gap: 14px; align-items: center; font-size: 13px; }
 .preview-source { margin-left: auto; color: var(--text-dim); }
 .inline-field { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); }
+.radar { display: grid; gap: 8px; margin: 0 0 16px; }
+.radar-bar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.radar-summary { margin-right: auto; color: var(--text-dim); }
+.radar-progress { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.radar-progress li { padding: 4px 10px; border-radius: 999px; background: var(--surface-2); font-size: 12px; }
+.radar-error { background: #fbe1de !important; color: var(--danger); }
+.radar-done { background: var(--accent-soft) !important; }
+.modal-wide { width: 520px; max-height: 88vh; overflow: auto; }
+.source-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
