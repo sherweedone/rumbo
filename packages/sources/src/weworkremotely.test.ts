@@ -67,4 +67,12 @@ describe('weworkremotely', () => {
     expect(await weworkremotely.fetchJobs({ keywords: ['karat'], countries: [] }, ctx(fixture))).toHaveLength(1)
     expect(await weworkremotely.fetchJobs({ keywords: ['zzzz-no-match'], countries: [] }, ctx(fixture))).toEqual([])
   })
+
+  it('parses a real-size feed whose descriptions hold thousands of escaped entities', async () => {
+    const big = '&lt;p&gt;Texto &amp;amp; m&#225;s&lt;/p&gt;'.repeat(800)
+    const xml = fixture.replace(/(<item>[\s\S]*?)<description>[\s\S]*?<\/description>/, `$1<description>${big}</description>`)
+    const jobs = await weworkremotely.fetchJobs(q, ctx(xml))
+    expect(jobs).toHaveLength(2)
+    expect(jobs[0]!.description).toContain('Texto & más')
+  })
 })

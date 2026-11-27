@@ -37,7 +37,12 @@ export const weworkremotely: JobSource = {
   async fetchJobs(query, ctx) {
     const http = createHttp(ctx.fetch, { minGapMs: ctx.minGapMs })
     const xml = await http.getText(FEED)
-    const parsed = new XMLParser({ parseTagValue: false, trimValues: true }).parse(xml) as {
+    const parsed = new XMLParser({
+      parseTagValue: false,
+      trimValues: true,
+      // Las descripciones reales traen miles de entidades. Los límites por defecto del lector las rechazan.
+      processEntities: { enabled: true, maxTotalExpansions: 1_000_000, maxExpandedLength: 10_000_000 }
+    }).parse(xml) as {
       rss?: { channel?: { item?: Item | Item[] } }
     }
     const raw = parsed.rss?.channel?.item
